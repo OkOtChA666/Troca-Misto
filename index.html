@@ -13899,7 +13899,7 @@ function agendaIcs(me, mname){
     const d = realDateForIdx(idx), d2 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     if(parseInt(en.end, 10) <= parseInt(en.start, 10)) d2.setDate(d2.getDate() + 1);   // finishes after midnight
     ev.push(['BEGIN:VEVENT', 'UID:troca-' + me.id + '-' + ymd(d) + '-' + n + '@trocamisto.pt', 'DTSTAMP:' + stamp,
-      'DTSTART:' + ymd(d) + 'T' + en.start + '00', 'DTEND:' + ymd(d2) + 'T' + en.end + '00', 'SUMMARY:Turno · Portway', 'DESCRIPTION:TROCA-MISTO', 'END:VEVENT'].join('\r\n'));
+      'DTSTART:' + ymd(d) + 'T' + en.start + '00', 'DTEND:' + ymd(d2) + 'T' + en.end + '00', 'SUMMARY:Portway', 'DESCRIPTION:TROCA-MISTO', 'END:VEVENT'].join('\r\n'));
   };
   DATA.days.forEach((day, idx) => {
     const en = getEffectiveEntry(me, idx);
