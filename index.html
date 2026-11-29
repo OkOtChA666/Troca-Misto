@@ -1654,6 +1654,11 @@
   html.gostaff-bento #area-hub #area-card-support .ac-t{ font-size:13.5px; }
   .sf-row{ cursor:pointer; -webkit-tap-highlight-color:transparent; border-width:2px; }
   .sf-row.me{ border-color:#FF6A00; background:rgba(255,106,0,0.10); }
+  .sf-row.sf-fin{ border-left-color:#2fbf71; background:rgba(47,191,113,0.08); }
+  .sf-row.sf-soon{ border-left-color:#ffb800; background:rgba(255,184,0,0.08); animation:sfSoonGlow 1.6s ease-in-out infinite; }
+  @keyframes sfSoonGlow{ 0%,100%{ box-shadow:0 0 0 rgba(255,184,0,0); } 50%{ box-shadow:0 0 14px rgba(255,184,0,0.45); } }
+  .sf-row.sf-board::after{ content:''; position:absolute; top:0; left:-60%; width:60%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,0.22), rgba(255,255,255,0.05), transparent); animation:sfBoardSweep 2s linear infinite; pointer-events:none; z-index:3; }
+  @keyframes sfBoardSweep{ 0%{ left:-60%; } 100%{ left:120%; } }
   .sf-pickbox{ padding:4px; margin:-4px; cursor:pointer; }
   .sf-pick{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 13px var(--mono); color:#111; }
   .sf-pick.free{ border:1.5px solid var(--amber); color:var(--amber); font-size:20px; font-weight:400; background:transparent; }
@@ -1934,6 +1939,8 @@
   .mt-lc.on{ border-color:#2fbf71; background:#0c2a1a; color:#2fbf71; }
   .mt-lc.u{ border-color:#4fd1f0; background:#0f2236; color:#4fd1f0; }
   .mt-lc svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+  .sfh-t .mt-lc{ width:22px; height:22px; margin-left:6px; border-radius:6px; }
+  .sfh-t .mt-lc svg{ width:12px; height:12px; }
   .lc-in{ width:100%; box-sizing:border-box; background:#070b14; border:1px solid #2b3a5e; border-radius:10px; padding:12px; font:700 22px var(--mono); color:#fff; text-align:center; }
   .lc-lab{ font:600 11px var(--mono); letter-spacing:.12em; color:#8fa0c4; margin:14px 0 6px; }
   .mt-cd i{ width:8px; height:8px; border-radius:50%; background:currentColor; } .mt-cd em{ font-style:normal; font-size:10px; color:#96a5c3; } .mt-cd b{ font-size:13px; font-weight:800; }
@@ -14332,7 +14339,7 @@ function lcKey(key){   // the DEPARTING flight of the card ("LH1160/1161@12:00" 
 function lcGet(k){ return (LCI && LCI.date === sfToday() && LCI.f && LCI.f[k]) || null; }
 function lcBtn(key, colr, f){
   try{
-    if(colr !== '#0066cc' || (GROUP !== '' && GROUP !== 'disp')) return '';
+    if(colr !== '#0066cc' || (GROUP !== '' && GROUP !== 'disp' && GROUP !== 'sup')) return '';
     const k = lcKey(key); if(!k) return '';
     const v = lcGet(k), st = !v ? '' : (v.s === 'u' ? ' u' : ' on');
     const title = k.slice(0, 2) + ' ' + k.slice(2) + (f && f.d ? ' · ' + String(f.d).slice(0, 4) : '');
@@ -14344,7 +14351,7 @@ function lcTime(at){ const d = new Date(at || 0); return isNaN(d) || !at ? '' : 
 function lcChip(v){
   if(!v) return '';
   const fin = v.s !== 'u', c = fin ? '#2fbf71' : '#4fd1f0', tm = lcTime(v.at);
-  const txt = GROUP === 'disp' ? (fin ? 'FINAL' : 'A EMBARCAR · ATUALIZADO') + (tm ? ' ' + (fin ? '· ' : '') + tm : '') : (fin ? 'FINAL' : 'ÚLTIMA ATUALIZAÇÃO') + (tm ? (fin ? ' · ' : ' ') + tm : '');
+  const txt = (GROUP === 'disp' || GROUP === 'sup') ? (fin ? 'FINAL' : 'A EMBARCAR · ATUALIZADO') + (tm ? ' ' + (fin ? '· ' : '') + tm : '') : (fin ? 'FINAL' : 'ÚLTIMA ATUALIZAÇÃO') + (tm ? (fin ? ' · ' : ' ') + tm : '');
   return '<div style="text-align:center;margin:-2px 0 10px;"><span style="font:700 10px var(--mono);letter-spacing:.12em;padding:4px 9px;border-radius:6px;border:1px solid ' + c + ';color:' + c + ';">' + txt + '</span></div>';
 }
 function lcRoRows(k){
@@ -14354,7 +14361,7 @@ function lcRoRows(k){
 }
 function lcRefreshOpen(){ try{ if(LC_OPEN && document.body.contains(LC_OPEN.ov)) LC_OPEN.ov.querySelector('#lc-ro').innerHTML = lcRoRows(LC_OPEN.k); }catch(e){} }
 function lcPopup(k, title){
-  const ro = GROUP === 'disp', v = lcGet(k) || {};
+  const ro = GROUP === 'disp' || GROUP === 'sup', v = lcGet(k) || {};
   const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.style.zIndex = '100001';
   const num = x => (x === undefined || x === null || x === '') ? '' : String(x);
   const inp = (id, val, ml) => '<input class="lc-in" id="' + id + '" type="text" inputmode="numeric" maxlength="' + ml + '" value="' + escapeHtml(num(val) || '0') + '">';
@@ -14943,8 +14950,13 @@ function sfRows(mineOnly){
     const liveH = flvInfo(r.reg, 'dep');
     const pillH = (pf.estado && status) ? sfPill(status) : '';
     const popOpen = !!tabsH && SF_OPEN.indexOf(key + ':') === 0;
-    html += '<div class="fl-row sf-row' + (popOpen ? ' open' : '') + (who === me ? ' me' : '') + (past ? ' past' : '') + '" data-sfk="' + escapeHtml(key) + '" data-sfl="' + escapeHtml(label) + '">' +
-      '<div class="sfh"><div class="sfh-t"><span class="sfh-n">' + escapeHtml(label) + '</span>' + (r.des ? '<span>' + escapeHtml(r.des) + '</span>' : '') + '<i class="sf-chev">' + (open ? '▲' : '▼') + '</i></div>' +
+    const lcH = lcBtn(key, '#0066cc', { d: r.des });
+    const lcFin = (GROUP === 'sup') ? (() => { const v = lcGet(lcKey(key)); return v && v.s !== 'u'; })() : false;
+    const etaMin = delayed ? flMin(est) : sm;
+    const lcSoon = (GROUP === 'sup' && !lcFin && !past && etaMin !== null && (etaMin - nowMin) <= 55 && (etaMin - nowMin) > 50);
+    const lcBoarding = (GROUP === 'sup' && etaMin !== null && (etaMin - nowMin) <= 50 && (etaMin - nowMin) >= 0);
+    html += '<div class="fl-row sf-row' + (popOpen ? ' open' : '') + (who === me ? ' me' : '') + (past ? ' past' : '') + (lcFin ? ' sf-fin' : '') + (lcSoon ? ' sf-soon' : '') + (lcBoarding ? ' sf-board' : '') + '" data-sfk="' + escapeHtml(key) + '" data-sfl="' + escapeHtml(label) + '">' +
+      '<div class="sfh"><div class="sfh-t"><span class="sfh-n">' + escapeHtml(label) + '</span>' + (r.des ? '<span>' + escapeHtml(r.des) + '</span>' : '') + '<i class="sf-chev">' + (open ? '▲' : '▼') + '</i>' + lcH + '</div>' +
       '<div class="sfh-s">' + escapeHtml(sched || '--:--') + (delayed && pf.est ? ' <em>· est. ' + escapeHtml(est) + '</em>' : '') + '</div>' + liveH + pillH + '</div>' + moreH + 
       (mineOnly ? '<div></div>' : '<div class="sf-pickbox">' + (p ? '<div class="sf-pick" style="background:' + p.col + '">' + escapeHtml(p.ini) + '</div>' : '<div class="sf-pick free">+</div>') + '</div>') +
       tabsH + (cor.length ? '<div class="sf-corner">' + cor.join('') + '</div>' : '') + '</div>';
@@ -15021,7 +15033,7 @@ document.addEventListener('click', ev => {
   if(op){ const k = op.getAttribute('data-sfo'); sfPrefs()[k] = !sfPrefs()[k]; sfSavePrefs(); renderSupPicker(); return; }
   const tb = T.closest('.sf-tab');
   if(tb){ const id = tb.getAttribute('data-sft'); SF_OPEN = SF_OPEN === id ? '' : id; renderSupAll(); return; }
-  if(T.closest('.sf-pop, .sf-corner')) return;
+  if(T.closest('.sf-pop, .sf-corner, .mt-lc')) return;
   const row = T.closest('.sf-row');
   if(row){
     const k = row.dataset.sfk;
