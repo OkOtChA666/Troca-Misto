@@ -14954,7 +14954,7 @@ function sfRows(mineOnly){
     const lcFin = (GROUP === 'sup') ? (() => { const v = lcGet(lcKey(key)); return v && v.s !== 'u'; })() : false;
     const etaMin = delayed ? flMin(est) : sm;
     const lcSoon = (GROUP === 'sup' && !lcFin && !past && etaMin !== null && (etaMin - nowMin) <= 55 && (etaMin - nowMin) > 50);
-    const lcBoarding = (GROUP === 'sup' && etaMin !== null && (etaMin - nowMin) <= 50 && (etaMin - nowMin) >= 0);
+    const lcBoarding = (GROUP === 'sup' && !lcFin && etaMin !== null && (etaMin - nowMin) <= 50 && (etaMin - nowMin) >= 0);
     html += '<div class="fl-row sf-row' + (popOpen ? ' open' : '') + (who === me ? ' me' : '') + (past ? ' past' : '') + (lcFin ? ' sf-fin' : '') + (lcSoon ? ' sf-soon' : '') + (lcBoarding ? ' sf-board' : '') + '" data-sfk="' + escapeHtml(key) + '" data-sfl="' + escapeHtml(label) + '">' +
       '<div class="sfh"><div class="sfh-t"><span class="sfh-n">' + escapeHtml(label) + '</span>' + (r.des ? '<span>' + escapeHtml(r.des) + '</span>' : '') + '<i class="sf-chev">' + (open ? '▲' : '▼') + '</i>' + lcH + '</div>' +
       '<div class="sfh-s">' + escapeHtml(sched || '--:--') + (delayed && pf.est ? ' <em>· est. ' + escapeHtml(est) + '</em>' : '') + '</div>' + liveH + pillH + '</div>' + moreH + 
