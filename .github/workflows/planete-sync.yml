@@ -18,19 +18,10 @@ jobs:
     steps:
       - run: echo "START=$(date +%s)" >> $GITHUB_ENV
       - uses: actions/checkout@v4
-      # ANA's Flights4Staff site blocks GitHub's own servers, so this run's internet traffic is routed
-      # through the home Raspberry Pi (Tailscale exit node "homeassistant") instead — ANA then just sees
-      # a normal home connection. Only Playwright's own flight-site requests need this; Planete itself
-      # is unaffected either way.
-      - name: Route traffic through the home Pi (Tailscale exit node)
-        uses: tailscale/github-action@v2
-        with:
-          authkey: ${{ secrets.TS_AUTHKEY }}
-          args: --exit-node=100.115.239.3 --exit-node-allow-lan-access=false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install playwright@1.48.0 playwright-extra puppeteer-extra-plugin-stealth
+      - run: npm install playwright@1.48.0
       - run: npx playwright install --with-deps chromium
       - run: node tools/planete-sync.mjs
         env:
