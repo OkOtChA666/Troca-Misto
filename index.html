@@ -1657,8 +1657,8 @@
   .sf-row.sf-fin{ border-left-color:#2fbf71; background:rgba(47,191,113,0.08); }
   .sf-row.sf-soon{ border-left-color:#ffb800; background:rgba(255,184,0,0.08); animation:sfSoonGlow 1.6s ease-in-out infinite; }
   @keyframes sfSoonGlow{ 0%,100%{ box-shadow:0 0 0 rgba(255,184,0,0); } 50%{ box-shadow:0 0 14px rgba(255,184,0,0.45); } }
-  .sf-row.sf-board::after{ content:''; position:absolute; top:0; left:-60%; width:60%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,0.22), rgba(255,255,255,0.05), transparent); animation:sfBoardSweep 2s linear infinite; pointer-events:none; z-index:3; }
-  @keyframes sfBoardSweep{ 0%{ left:-60%; } 100%{ left:120%; } }
+  .sf-row.sf-board::after{ content:''; position:absolute; inset:0; background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.22) 45%, rgba(255,255,255,0.05) 55%, transparent 100%); background-size:250% 100%; background-position:150% 0; animation:sfBoardSweep 2s linear infinite; pointer-events:none; z-index:3; border-radius:inherit; }
+  @keyframes sfBoardSweep{ 0%{ background-position:150% 0; } 100%{ background-position:-50% 0; } }
   .sf-pickbox{ padding:4px; margin:-4px; cursor:pointer; }
   .sf-pick{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 13px var(--mono); color:#111; }
   .sf-pick.free{ border:1.5px solid var(--amber); color:var(--amber); font-size:20px; font-weight:400; background:transparent; }
