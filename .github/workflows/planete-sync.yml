@@ -27,8 +27,6 @@ jobs:
         with:
           authkey: ${{ secrets.TS_AUTHKEY }}
           args: --exit-node=100.115.239.3 --exit-node-allow-lan-access=false
-      - name: Check which IP address we're using
-        run: curl -s https://ifconfig.me
       - uses: actions/setup-node@v4
         with:
           node-version: 20
