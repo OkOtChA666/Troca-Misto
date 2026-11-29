@@ -14893,6 +14893,10 @@ function sfArrivalKeys(depKey){
 function sfLandedInfo(reg, af, cancelled){
   try{
     if(cancelled) return { label: 'Cancelado', ata: null };
+    // Flight4Staff's own ATA, when the sync has it: the most authoritative source
+    if(af && af.ata){ const t = flTime(af.ata); if(t) return { label: 'Sim', ata: t }; }
+    // Flight4Staff's own arrival remark says it landed, even without a precise time
+    if(af && af.rem && /land/i.test(af.rem)) return { label: 'Sim', ata: null };
     const k = String(reg || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const r = (k && FLV && FLV.ac) ? FLV.ac[k] : null;
@@ -14923,7 +14927,7 @@ function sfTurnaroundHtml(key, reg, status){
   const fields = TURNAROUND_ROWS.flat();
   let arrLabel = '', af = null;
   try{ const ak = sfArrivalKeys(key); if(ak.length){ const data = JSON.parse(FL_DOC.json) || {}; af = (data.arr || []).find(a => sfKey(a.n) === ak[0]); if(af){ const fs = flSplit(af.n); arrLabel = fs.code + ' ' + fs.num; } } }catch(e){}
-  const cancelled = /CANCEL/i.test(String(status || ''));
+  const cancelled = /CANCEL/i.test(String(status || '')) || (af && /CANCEL/i.test(String(af.rem || '')));
   const li = sfLandedInfo(reg, af, cancelled);
   const ataLabel = 'ATA' + (arrLabel ? ' · ' + arrLabel : '');
   const landedLabel = 'LANDED' + (arrLabel ? ' · ' + arrLabel : '');
