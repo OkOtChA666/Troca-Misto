@@ -1,10 +1,5 @@
 // Reads the Flights4Staff Departures and Arrivals pages (shared login) and returns the flights.
-// ANA's site (DiamWall) blocks plain Playwright even from a normal home IP — it's detecting the
-// automated browser itself, not just where the request comes from. playwright-extra + the stealth
-// plugin hide the common automation fingerprints (navigator.webdriver, missing plugins, etc.).
-import { chromium } from 'playwright-extra';
-import StealthPlugin from 'puppeteer-extra-plugin-stealth';
-chromium.use(StealthPlugin());
+import { chromium } from 'playwright';
 
 const BASE = 'https://secured.ana.pt/Flights4Staff/';   // the address the old one now sends you to
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -41,13 +36,9 @@ function opt(t, r, names) {
 }
 
 export async function fetchFlights({ user, pass }) {
-  const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
+  const browser = await chromium.launch();
   try {
-    const page = await (await browser.newContext({
-      viewport: { width: 1400, height: 900 },
-      locale: 'pt-PT',
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
-    })).newPage();
+    const page = await (await browser.newContext({ viewport: { width: 1400, height: 900 }, locale: 'pt-PT' })).newPage();
     await page.goto(BASE + 'Login.aspx', { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForTimeout(1200);
     const userBox = page.locator('input[type=text]:visible, input[type=email]:visible, input:not([type]):visible').first();
