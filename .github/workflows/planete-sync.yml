@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install playwright@1.48.0
+      - run: npm install playwright@1.48.0 playwright-extra puppeteer-extra-plugin-stealth
       - run: npx playwright install --with-deps chromium
       - run: node tools/planete-sync.mjs
         env:
