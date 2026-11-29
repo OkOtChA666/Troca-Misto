@@ -72,7 +72,11 @@ export async function fetchFlights({ user, pass }) {
     let arr = [], arrCols = [];
     try {
       const a = await readTable(page, ['FLTNr.', 'STA', 'POS']);
-      arr = a.rows.map((r) => ({ reg: a.regIdx >= 0 ? norm(r[a.regIdx]).slice(0, 10) : '', n: flightKey(r[a.col('FLTNr.')]), sta: norm(r[a.col('STA')]), org: opt(a, r, ['ORG','ORIG','Origin']), gate: opt(a, r, ['GT','GATE','EXIT','Exit Door','DOOR']), pos: norm(r[a.col('POS')]), eta: (() => { const i = a.H.findIndex((h) => /^eta/i.test(h)); return i >= 0 ? norm(r[i]).slice(0, 8) : ''; })() }));
+      arr = a.rows.map((r) => ({ reg: a.regIdx >= 0 ? norm(r[a.regIdx]).slice(0, 10) : '', n: flightKey(r[a.col('FLTNr.')]), sta: norm(r[a.col('STA')]), org: opt(a, r, ['ORG','ORIG','Origin']), gate: opt(a, r, ['GT','GATE','EXIT','Exit Door','DOOR']), pos: norm(r[a.col('POS')]),
+        eta: (() => { const i = a.H.findIndex((h) => /^eta/i.test(h)); return i >= 0 ? norm(r[i]).slice(0, 8) : ''; })(),
+        ata: (() => { const i = a.H.findIndex((h) => /^ata$/i.test(h)); return i >= 0 ? norm(r[i]).slice(0, 8) : ''; })(),   // real "actual time of arrival", when the page has it
+        rem: (() => { const i = a.H.findIndex((h) => /^remarks?$/i.test(h)); return i >= 0 ? norm(r[i]).slice(0, 30) : ''; })(),   // "Landed", "Delayed", "Cancelled" etc.
+      }));
       arrCols = a.H;   // the arrival columns, only for the log (is there an ETA column?)
     } catch (e) { /* arrivals are a bonus; departures are enough */ }
     return { dep, arr, cols: { dep: d.H, arr: arrCols, regDep: d.regIdx >= 0 ? d.H[d.regIdx] : '' } };
