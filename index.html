@@ -14890,14 +14890,29 @@ function sfArrivalKeys(depKey){
   }catch(e){}
   return out;
 }
-function sfLandedLabel(reg){
+function sfLandedInfo(reg, af){
   try{
     const k = String(reg || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if(!k || !FLV || !FLV.ac) return null;
-    const r = FLV.ac[k]; if(!r) return null;
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    return (r.ld && r.ld >= today.getTime()) ? 'Sim' : 'Não';
-  }catch(e){ return null; }
+    const r = (k && FLV && FLV.ac) ? FLV.ac[k] : null;
+    if(r && r.ld && r.ld >= today.getTime()){
+      const d = new Date(r.ld);
+      return { label: 'Sim', ata: String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') };
+    }
+    // ADS-B still clearly shows it inbound/approaching: trust that over the schedule
+    if(r && r.s === 'a' && typeof r.e === 'number') return { label: 'Não', ata: null };
+    // no usable ADS-B signal for this tail (coverage gap): fall back to the arrival's own
+    // schedule — assume it landed once comfortably past its STA/ETA (taxi-in time included)
+    if(af){
+      const m = flMin(flTime(af.eta) || flTime(af.sta));
+      if(m !== null){
+        const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+        const diff = nowMin - m;
+        return { label: (diff >= 15 && diff < 720) ? 'Sim' : 'Não', ata: null };
+      }
+    }
+    return { label: null, ata: null };
+  }catch(e){ return { label: null, ata: null }; }
 }
 function sfTurnaroundHtml(key, reg){
   let rec = null, via = '';
@@ -14905,9 +14920,12 @@ function sfTurnaroundHtml(key, reg){
   rec = find(key);
   if(!rec){ sfArrivalKeys(key).forEach(ak => { if(!rec){ const r = find(ak); if(r){ rec = r; via = ak; } } }); }
   const fields = TURNAROUND_ROWS.flat();
-  const landed = sfLandedLabel(reg);
-  const extraH = '<div class="sf-ta-c"><span>LANDED</span><b' + (landed ? '' : ' class="e"') + '>' + (landed || '—') + '</b></div>' +
-    '<div class="sf-ta-c"><span>CUSTOM 1</span><b class="e">—</b></div>' +
+  let arrLabel = '', af = null;
+  try{ const ak = sfArrivalKeys(key); if(ak.length){ const data = JSON.parse(FL_DOC.json) || {}; af = (data.arr || []).find(a => sfKey(a.n) === ak[0]); if(af){ const fs = flSplit(af.n); arrLabel = fs.code + ' ' + fs.num; } } }catch(e){}
+  const li = sfLandedInfo(reg, af);
+  const ataLabel = 'ATA' + (arrLabel ? ' · ' + arrLabel : '');
+  const extraH = '<div class="sf-ta-c"><span>LANDED</span><b' + (li.label ? '' : ' class="e"') + '>' + (li.label || '—') + '</b></div>' +
+    '<div class="sf-ta-c"><span>' + escapeHtml(ataLabel) + '</span><b' + (li.ata ? '' : ' class="e"') + '>' + (li.ata || '—') + '</b></div>' +
     '<div class="sf-ta-c"><span>CUSTOM 2</span><b class="e">—</b></div>';
   if(!rec) return '<div class="sf-ta" style="grid-column:1/3"><div class="sf-ta-h">TURNAROUND</div><div class="sf-ta-g">' + extraH + '</div></div>';
   return '<div class="sf-ta" style="grid-column:1/3"><div class="sf-ta-h">TURNAROUND' + (via ? ' <span style="font-weight:600;opacity:.7;text-transform:none">· registado como ' + escapeHtml(via.replace(/^([A-Z0-9]{2})(\d)/, '$1 $2')) + '</span>' : '') + '</div><div class="sf-ta-g">' + fields.map(f => {
