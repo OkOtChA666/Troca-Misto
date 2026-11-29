@@ -14890,17 +14890,30 @@ function sfArrivalKeys(depKey){
   }catch(e){}
   return out;
 }
-function sfTurnaroundHtml(key){
+function sfLandedLabel(reg){
+  try{
+    const k = String(reg || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if(!k || !FLV || !FLV.ac) return null;
+    const r = FLV.ac[k]; if(!r) return null;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return (r.ld && r.ld >= today.getTime()) ? 'Sim' : 'Não';
+  }catch(e){ return null; }
+}
+function sfTurnaroundHtml(key, reg){
   let rec = null, via = '';
   const find = kk => { let r = null; try{ Object.keys(SF_TA || {}).forEach(k => { const v = SF_TA[k]; if(v && typeof v === 'object' && (sfKey(k) === kk || sfKey(v._arr) === kk || sfKey(v._dep) === kk) && v._day === sfToday()) r = v; }); }catch(e){} return r; };
   rec = find(key);
   if(!rec){ sfArrivalKeys(key).forEach(ak => { if(!rec){ const r = find(ak); if(r){ rec = r; via = ak; } } }); }
   const fields = TURNAROUND_ROWS.flat();
-  if(!rec) return '<div class="sf-ta" style="grid-column:1/3"><div class="sf-ta-h">TURNAROUND</div><div>Ainda sem registos</div></div>';
+  const landed = sfLandedLabel(reg);
+  const extraH = '<div class="sf-ta-c"><span>LANDED</span><b' + (landed ? '' : ' class="e"') + '>' + (landed || '—') + '</b></div>' +
+    '<div class="sf-ta-c"><span>CUSTOM 1</span><b class="e">—</b></div>' +
+    '<div class="sf-ta-c"><span>CUSTOM 2</span><b class="e">—</b></div>';
+  if(!rec) return '<div class="sf-ta" style="grid-column:1/3"><div class="sf-ta-h">TURNAROUND</div><div class="sf-ta-g">' + extraH + '</div></div>';
   return '<div class="sf-ta" style="grid-column:1/3"><div class="sf-ta-h">TURNAROUND' + (via ? ' <span style="font-weight:600;opacity:.7;text-transform:none">· registado como ' + escapeHtml(via.replace(/^([A-Z0-9]{2})(\d)/, '$1 $2')) + '</span>' : '') + '</div><div class="sf-ta-g">' + fields.map(f => {
     const r = normalizeFieldRecord(rec[f.key]), v = r && r.value ? stripSeconds(r.value) : '';
     return '<div class="sf-ta-c"><span>' + escapeHtml(f.label) + '</span><b' + (v ? '' : ' class="e"') + '>' + (v ? escapeHtml(v) : '—') + '</b></div>';
-  }).join('') + '</div></div>';
+  }).join('') + extraH + '</div></div>';
 }
 function sfPill(txt){
   const t = String(txt).toUpperCase().trim();
@@ -14944,7 +14957,7 @@ function sfRows(mineOnly){
     const more = [];
     if(pf.stand && r.pos) more.push('<div>STAND<b>' + escapeHtml(r.pos) + '</b></div>');
     if(pf.reg && r.reg) more.push('<div>MATRÍCULA<b>' + escapeHtml(r.reg) + '</b></div>');
-    if(pf.ta) more.push(sfTurnaroundHtml(key));
+    if(pf.ta) more.push(sfTurnaroundHtml(key, r.reg));
     const moreH = open ? '<div class="sf-more">' + (more.length ? more.join('') : '<div style="grid-column:1/3">Sem informação</div>') + '</div>' : '';
     const tabsH = sfTabsHtml(key, r.std);
     const liveH = flvInfo(r.reg, 'dep');
