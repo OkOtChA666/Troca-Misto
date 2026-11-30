@@ -14926,7 +14926,7 @@ function sfTurnaroundHtml(key, reg, status){
   if(!rec){ sfArrivalKeys(key).forEach(ak => { if(!rec){ const r = find(ak); if(r){ rec = r; via = ak; } } }); }
   const fields = TURNAROUND_ROWS.flat();
   let arrLabel = '', af = null;
-  try{ const ak = sfArrivalKeys(key); if(ak.length){ const data = JSON.parse(FL_DOC.json) || {}; af = (data.arr || []).find(a => sfKey(a.n) === ak[0]); if(af){ const fs = flSplit(af.n); arrLabel = fs.code + ' ' + fs.num; } } }catch(e){}
+  try{ const ak = sfArrivalKeys(key); if(ak.length){ const data = JSON.parse(FL_DOC.json) || {}; af = (data.arr || []).find(a => sfKey(a.n) === ak[0] && flToday(a.sta)) || (data.arr || []).find(a => sfKey(a.n) === ak[0]); if(af){ const fs = flSplit(af.n); arrLabel = fs.code + ' ' + fs.num; } } }catch(e){}
   const cancelled = /CANCEL/i.test(String(status || '')) || (af && /CANCEL/i.test(String(af.rem || '')));
   const li = sfLandedInfo(reg, af, cancelled);
   const ataLabel = 'ATA' + (arrLabel ? ' · ' + arrLabel : '');
