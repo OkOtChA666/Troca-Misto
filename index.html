@@ -13877,17 +13877,15 @@ if(GROUP === 'sup'){
   }catch(e){}
 }
 function areaSetTitle(v){ AREA_VIEW = v; const home = goStaffOn() && v === 'hub'; const lw = document.getElementById('area-logout-wrap'); if(lw) lw.style.display = (v === 'hub' && !home) ? '' : 'none'; const t = document.getElementById('area-title'); if(t) t.textContent = AREA_TITLES[v] || AREA_TITLES.hub; const bb = document.getElementById('my-swaps-back-btn'); if(bb) bb.style.display = home ? 'none' : ''; if(t) t.style.display = home ? 'none' : ''; const tr = document.getElementById('area-title-row'); if(tr) tr.style.margin = home ? '0' : '0 0 14px'; syncGoStaffNavLink(); }   // GoStaff: no "back" arrow, no section title, and no SAIR on the home screen itself (SAIR already lives in the name dropdown); also collapse the title row's own margin on the home screen so it doesn't leave a blank gap above the bento cards
-// GoStaff BENTO: the "ÁREA PESSOAL" nav tab is replaced by the greeting bar while sitting on the hub itself (redundant there),
-// but it must reappear anywhere else (PROCURAR TROCA, FERRAMENTAS, the classic TROCAR/TROCAS tabs…) — otherwise, once you
-// leave the hub from a bento card, there is no way back. Re-synced on every navigation that could change this.
+// GoStaff BENTO: the "ÁREA PESSOAL" nav tab is replaced by the greeting bar. Every bento screen now has
+// its own dedicated back arrow (the card tiles, PROCURAR TROCA's back square, etc.), so this fallback link
+// stays hidden everywhere in bento, not just on the hub itself — otherwise it reappears as a stray
+// "ÁREA PESSOAL" text in the header on every other bento screen. Re-synced on every navigation that could change this.
 function syncGoStaffNavLink(){
   try{
     const msl = document.getElementById('my-swaps-link'); if(!msl) return;
     const isBento = goStaffOn() && goStaffLayout() === 'bento';
-    if(!isBento){ msl.style.display = ''; return; }
-    const panel = document.getElementById('panel-my-swaps');
-    const onHub = AREA_VIEW === 'hub' && panel && !panel.classList.contains('hidden');
-    msl.style.display = onHub ? 'none' : '';
+    msl.style.display = isBento ? 'none' : '';
   }catch(e){}
 }
 function updateAreaHubDot(){
