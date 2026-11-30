@@ -3431,7 +3431,7 @@ const GROUP = (function(){ try{ const g = localStorage.getItem('trocaMistoGroup'
 const GROUP_LABEL = GROUPS[GROUP];
 const PEOPLE_WORD = GROUP === 'sup' ? ['Supervisor', 'Supervisores'] : GROUP === 'disp' ? ['Dispatcher', 'Dispatchers'] : ['Agente', 'Agentes'];   // what a person on the schedule is called in this department
 try{ if(GROUP){ document.documentElement.classList.add('grp-' + GROUP); if(GROUP === 'sup' || GROUP === 'disp'){ const wl = document.getElementById('stat-workers-label'); if(wl) wl.textContent = GROUP === 'sup' ? 'SUPERVISORES' : 'DISPATCHERS'; } const eb = document.querySelector('.eyebrow'); if(eb) eb.textContent = GROUP_LABEL + ' · FAO · PAX'; } }catch(e){}
-const GLOBAL_KEY = /Enabled$|^maintenance$|^flightlist$|^flightairlines$|^aistaff$|^tasks$|^taskreq$|^banned$|^privacyText$|^privacyPolicy$|^docsData$/;   // settings and check-in-only data: one copy for everybody
+const GLOBAL_KEY = /Enabled$|^maintenance$|^flightlist$|^flightairlines$|^aistaff$|^tasks$|^taskreq$|^banned$|^privacyText$|^privacyPolicy$|^docsData$|^turnaround$/;   // settings and check-in-only data: one copy for everybody — turnaround is filled in by TTAE and read by dispatchers/supervisors, so it must never be split per department
 function gScope(key, g){ g = (g === undefined ? GROUP : g); if(g === 'disp' && key === 'flightairlines') return 'disp_flightairlines';   // dispatchers have their own airline list
   return g && !GLOBAL_KEY.test(key) ? g + '_' + key : key; }
 function gColl(name, g){ g = (g === undefined ? GROUP : g); return g && (name === 'swaps' || name === 'requests') ? g + '_' + name : name; }
@@ -14907,12 +14907,18 @@ function sfLandedInfo(reg, af, cancelled){
     // ADS-B still clearly shows it inbound/approaching: trust that over the schedule
     if(r && r.s === 'a' && typeof r.e === 'number') return { label: 'Não', ata: null };
     // no usable ADS-B signal for this tail (coverage gap): fall back to the arrival's own
-    // schedule — assume it landed once comfortably past its STA/ETA (taxi-in time included)
+    // schedule — assume it landed once comfortably past its STA/ETA (taxi-in time included).
+    // The time may carry F4S's own day suffix ("16:00-1" = yesterday), which has to be
+    // folded in before comparing to "now" — otherwise an overnight arrival (landed
+    // yesterday afternoon, aircraft stays over) reads as hugely "in the future".
     if(af){
-      const m = flMin(flTime(af.eta) || flTime(af.sta));
+      const rawT = af.eta || af.sta;
+      const m = flMin(flTime(rawT));
       if(m !== null){
+        const dm = /([+-]\d+)\s*$/.exec(String(rawT || '').trim());
+        const dayOff = dm ? parseInt(dm[1], 10) : 0;
         const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-        const diff = nowMin - m;
+        const diff = (nowMin - m) - dayOff * 1440;
         return { label: (diff >= 15 && diff < 720) ? 'Sim' : 'Não', ata: null };
       }
     }
