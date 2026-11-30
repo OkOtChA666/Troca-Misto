@@ -735,6 +735,7 @@
   .flag-btn:hover{ border-color: var(--nogo); color:var(--nogo); }
   .flag-btn.active{ background: var(--nogo-dim); border-color: var(--nogo); color: var(--nogo); }
   .round-back{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:50%; cursor:pointer; color:var(--amber); background:rgba(255,179,0,0.08); border:1px solid rgba(255,179,0,0.45); }
+  html.gostaff-grid .tabs #trocar-hub-back-btn{ display:inline-flex !important; align-items:center; justify-content:center; }
   .tool-card{ display:flex; align-items:center; gap:14px; background:var(--panel-2); border:1px solid var(--border-soft); border-radius:12px; padding:16px; margin-bottom:12px; cursor:pointer; }
   .tool-card:active{ transform:scale(0.985); }
   .tool-ic{ flex:none; width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:rgba(95,224,255,0.08); border:1px solid rgba(95,224,255,0.3); color:var(--cyan); }
@@ -2343,6 +2344,8 @@
     <button class="tab-btn active" data-tab="cover" id="tab-cover">Troca Para Folga</button>
     <button class="tab-btn" data-tab="trade" id="tab-trade">Troca de Turno</button>
     <button class="tab-btn" data-tab="requests" id="tab-requests" style="display:none;">Pedidos</button>
+    <!-- MODO MOSAICO only: this bar is reached from an ÁREA PESSOAL card, with no other way back there, so it gets a back square whenever the bar itself is showing -->
+    <button type="button" id="trocar-hub-back-btn" class="tab-btn" aria-label="Voltar" title="Voltar" style="display:none; flex:none; width:40px; padding:12px 0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block; margin:0 auto;"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
   </div>
 
   <!-- FIND COVER PANEL -->
@@ -5963,7 +5966,7 @@ function themeFlagChanged(){
 }
 function themeProAvailable(){ return themeProEnabled || isAdminSession; }
 // GoStaff (new home screen, admin-only test): ÁREA PESSOAL becomes the landing screen instead of the swap form, with TROCAR as a card inside it
-function goStaffOn(){ try{ return isAdminSession && localStorage.getItem('trocaMistoGoStaffOn') === '1'; }catch(e){ return false; } }
+function goStaffOn(){ try{ return localStorage.getItem('trocaMistoGoStaffOn') === '1'; }catch(e){ return false; } }
 function goStaffLayout(){ try{ return localStorage.getItem('trocaMistoGoStaffLayout') === 'bento' ? 'bento' : 'grid'; }catch(e){ return 'grid'; } }
 function currentTheme(){ let t='classic'; try{ t = localStorage.getItem('trocaMistoTheme') || 'classic'; }catch(e){} if(t==='pro' && themeProAvailable()) return 'pro'; if(t==='cthulhu' && themeCthulhuAvailable()) return 'cthulhu'; return 'classic'; }
 // CTHULHU: a skin (keeps the Clássico layout) — white low-poly icons on dark slate, cards as a bento grid. Admin only for now (testing)
@@ -6904,6 +6907,7 @@ document.getElementById('my-swaps-link').addEventListener('click', () => {
   setTimeout(() => { try{ const p = document.getElementById('panel-my-swaps'); const t = p.getBoundingClientRect().top; if(t > 28 && document.documentElement.scrollHeight - window.innerHeight - window.scrollY > 4) goTop(); }catch(e){} }, 700);
 });
 document.getElementById('my-swaps-back-btn').addEventListener('click', () => { if(AREA_VIEW === 'reqs' && reqsNewOpen()) reqsShow('mine'); else if(AREA_VIEW === 'themes') showAreaTab('prefs'); else if(AREA_VIEW !== 'hub') showAreaHub(); else closeMySwaps(); });   // inside a section: back to the ÁREA PESSOAL menu
+document.getElementById('trocar-hub-back-btn').addEventListener('click', openMySwaps);   // MODO MOSAICO: PROCURAR TROCA was opened from the ÁREA PESSOAL card, so back goes there, not to a tab
 function refreshRecentSwapsLists(){
   try{ swlRefreshAll(); }catch(e){}
   renderCoverSwapsList(recentSwapsExpanded);
@@ -9800,8 +9804,7 @@ function renderPrefs(){
     const hide = prefGet('hideDbl', false);
     html += box(line(head('TURNO DUPLO') + desc('Mostrar o cartão TURNO DUPLO (em teste) na ÁREA PESSOAL.'), sw('pref-dbl-toggle', !hide)));
   }
-  if(isAdminSession){
-    const gsOn = goStaffOn();
+  { const gsOn = goStaffOn();
     html += box(line(head('MODO MOSAICO') + desc('Plataforma com novo aspecto visual.'), sw('pref-gostaff-toggle', gsOn)));
   }
   try{ if(themeProAvailable()){
