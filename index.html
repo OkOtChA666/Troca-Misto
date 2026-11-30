@@ -5967,15 +5967,14 @@ function renderThemePicker(){
   const box = document.getElementById('theme-picker'); if(!box) return;
   const cur = currentTheme();
   const card = (id, name, sub, bg, fg, ac) => '<div class="th-card' + (cur === id ? ' on' : '') + '" data-theme="' + id + '" role="button" tabindex="0"><div class="th-prev" style="background:' + bg + ';"><div style="font:800 13px \'Big Shoulders Display\',var(--sans); color:' + fg + ';">TROCA</div><div style="height:2px; width:30px; background:' + ac + '; margin-top:6px;"></div><div style="height:4px; width:54px; background:' + fg + '; opacity:.25; margin-top:8px; border-radius:2px;"></div><div style="height:4px; width:40px; background:' + fg + '; opacity:.25; margin-top:4px; border-radius:2px;"></div></div><div style="flex:1; min-width:0;"><div class="th-n">' + name + '</div><div class="th-s">' + sub + '</div></div><div class="th-radio"><i></i></div></div>';
-  // NEW APP FORMAT on: one flat choice (GRID / BENTO / CTHULHU), never two dots lit at once —
-  // CTHULHU here always pairs with the BENTO tile layout underneath, since that's what it was built against
-  const nfSel = (cur === 'cthulhu') ? 'cthulhu' : (goStaffLayout() === 'bento' ? 'bento' : 'grid');
+  // MODO MOSAICO on: one flat choice (CLÁSSICO / CTHULHU), never two dots lit at once — GRID was dropped (it was just an experiment);
+  // CLÁSSICO is the old "BENTO" tile layout under a clearer name. CTHULHU pairs with that same tile layout, since that's what it was built against
+  const nfSel = (cur === 'cthulhu') ? 'cthulhu' : 'bento';
   const nfCard = (id, name, sub, bg, fg, ac) => '<div class="th-card' + (nfSel === id ? ' on' : '') + '" data-newfmt="' + id + '" role="button" tabindex="0"><div class="th-prev" style="background:' + bg + ';"><div style="font:800 13px \'Big Shoulders Display\',var(--sans); color:' + fg + ';">TROCA</div><div style="height:2px; width:30px; background:' + ac + '; margin-top:6px;"></div><div style="height:4px; width:54px; background:' + fg + '; opacity:.25; margin-top:8px; border-radius:2px;"></div><div style="height:4px; width:40px; background:' + fg + '; opacity:.25; margin-top:4px; border-radius:2px;"></div></div><div style="flex:1; min-width:0;"><div class="th-n">' + name + '</div><div class="th-s">' + sub + '</div></div><div class="th-radio"><i></i></div></div>';
   box.innerHTML = '<div style="font:12px/1.45 var(--sans); color:var(--text-dim); margin:0 0 14px;">A tua escolha fica guardada neste telemóvel.</div>'
     + (goStaffOn()
-      // NEW APP FORMAT is on: only its own choices make sense here, not the old screen's color skins
-      ? nfCard('grid', 'GRID', 'Lista de cartões, um por baixo do outro', '#0a1120', '#ffb300', '#5fe0ff')
-        + nfCard('bento', 'BENTO', 'Blocos de tamanhos variados, tipo mosaico', '#0a1120', '#ffb300', '#5fe0ff')
+      // MODO MOSAICO is on: only its own choices make sense here, not the old screen's color skins
+      ? nfCard('bento', 'CLÁSSICO', 'O aspeto de sempre', '#0a1120', '#ffb300', '#5fe0ff')
         + (themeCthulhuAvailable() ? nfCard('cthulhu', 'CTHULHU', 'Polígonos brancos, cartões em bento', '#1b232c', '#f1f3f5', '#aebdcc') : '')
       : card('classic', 'CLÁSSICO', 'O aspeto de sempre', '#0a1120', '#ffb300', '#5fe0ff')
         + (themeProAvailable() ? card('pro', 'PRO', 'Limpo, fontes grandes, âmbar', '#0d1217', '#e9eef2', '#ffb81c') : '')
@@ -9796,7 +9795,7 @@ function renderPrefs(){
   }
   if(isAdminSession){
     const gsOn = goStaffOn();
-    html += box(line(head('NEW APP FORMAT') + desc('A Área Pessoal passa a ser o ecrã principal, com TROCAR como um cartão lá dentro, em vez do formulário de troca. Só tu vês isto.' + (gsOn ? ' O aspeto (GRID ou BENTO) escolhe-se em TEMAS.' : '')), sw('pref-gostaff-toggle', gsOn)));
+    html += box(line(head('MODO MOSAICO') + desc('Plataforma com novo aspecto visual.'), sw('pref-gostaff-toggle', gsOn)));
   }
   try{ if(themeProAvailable()){
     html += '<div id="pref-themes-row" role="button" tabindex="0" style="border:1px solid var(--border); background:var(--panel-2); border-radius:14px; padding:14px 16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; cursor:pointer;">' +
