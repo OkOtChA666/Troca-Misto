@@ -15473,13 +15473,15 @@ function msRenderList(){
   });
 }
 
-// Tap the logo or the TROCA-MISTO title: close whatever is open and go to the main screen (like pressing back all the way).
+// Tap the logo or the title: close whatever is open and go to the main screen (like pressing back all the way).
+// In MODO MOSAICO the main screen is ÁREA PESSOAL, not PROCURAR TROCA — the old classic root.
 function goHomeScreen(){
   try{ EXTRA_FROM_AREA = false; DBL_FROM_AREA = false; }catch(e){}
   try{ closeUserMenu(); }catch(e){}
   try{ stopFlightsListen(); }catch(e){}
   try{ closeMyTasks(); }catch(e){}
   try{ closeAllMsgPanels(); }catch(e){}
+  if(goStaffOn()){ openMySwaps(); window.scrollTo({ top: 0 }); return; }
   document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
   const tabs = document.querySelector('.tabs'); if(tabs) tabs.classList.remove('hidden');
   switchTab('cover');
