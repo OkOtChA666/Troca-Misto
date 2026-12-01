@@ -6002,7 +6002,9 @@ function themeFlagChanged(){
 function themeProAvailable(){ return themeProEnabled || isAdminSession; }
 // GoStaff (new home screen, admin-only test): ÁREA PESSOAL becomes the landing screen instead of the swap form, with TROCAR as a card inside it
 function goStaffOn(){ try{ return localStorage.getItem('trocaMistoGoStaffOn') === '1'; }catch(e){ return false; } }
-function goStaffLayout(){ try{ return localStorage.getItem('trocaMistoGoStaffLayout') === 'bento' ? 'bento' : 'grid'; }catch(e){ return 'grid'; } }
+// GRID was dropped as a layout choice (dead experiment) — BENTO is the only real layout now, so anyone who's never
+// explicitly saved 'grid' (i.e. everyone new: incognito, a friend's phone, a fresh install) must still land on BENTO.
+function goStaffLayout(){ try{ return localStorage.getItem('trocaMistoGoStaffLayout') === 'grid' ? 'grid' : 'bento'; }catch(e){ return 'bento'; } }
 function currentTheme(){ let t='classic'; try{ t = localStorage.getItem('trocaMistoTheme') || 'classic'; }catch(e){} if(t==='pro' && themeProAvailable()) return 'pro'; if(t==='cthulhu' && themeCthulhuAvailable()) return 'cthulhu'; return 'classic'; }
 // CTHULHU: a skin (keeps the Clássico layout) — white low-poly icons on dark slate, cards as a bento grid. Admin only for now (testing)
 function themeCthulhuAvailable(){ return !!isAdminSession; }
