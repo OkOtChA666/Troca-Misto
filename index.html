@@ -10848,8 +10848,10 @@ function openTools(){
   document.getElementById('panel-tools').classList.remove('hidden');
 }
 function closeTools(){
-  document.querySelector('.tabs').classList.remove('hidden');
   document.getElementById('panel-tools').classList.add('hidden');
+  // MODO MOSAICO: FERRAMENTAS was opened from the ÁREA PESSOAL card, so back goes there, not to PROCURAR TROCA.
+  if(goStaffOn()){ openMySwaps(); return; }
+  document.querySelector('.tabs').classList.remove('hidden');
   switchTab('cover');
 }
 document.getElementById('tools-back-btn').addEventListener('click', closeTools);
