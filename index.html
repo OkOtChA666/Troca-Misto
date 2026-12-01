@@ -1609,6 +1609,11 @@
   html.gostaff-grid.skin-cthulhu #board-main-title{ font:400 60px/1 'Harry', sans-serif; letter-spacing:.02em; }
   html.gostaff-grid.skin-cthulhu #board-main-title .gs-cthulhu{ color:#f1f3f5; }
   html.gostaff-grid #board-gostaff-tagline{ margin:10px 0 0; font:italic 400 17px/1.5 'Mending', serif; color:#d7dce6; letter-spacing:.01em; }
+  /* Greeting bar + user row: pull them out to the header card's own left/right edge (the card already
+     has side padding for everything else) so they reach almost all the way to the outer border. */
+  html.gostaff-grid #planeamento-turnaround-row, html.gostaff-grid #logged-in-tab-row{ margin-left:-20px !important; margin-right:-20px !important; width:calc(100% + 40px) !important; border-left:none !important; border-right:none !important; border-radius:0 !important; }
+  html.gostaff-grid #planeamento-turnaround-row{ margin-top:12px !important; }
+  html.gostaff-grid #logged-in-tab-row{ margin-top:-1px !important; }
   html.gostaff-bento #board-gostaff-tagline{ font-size:11px; line-height:1.4; letter-spacing:0; white-space:nowrap; }
   html.gostaff-grid.skin-cthulhu #board-gostaff-tagline{ color:#8b96a3; }
   /* short vs long card labels: long shows everywhere by default, short only replaces it in BENTO layout */
