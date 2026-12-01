@@ -6028,7 +6028,18 @@ function applyAdminVisibility(){
   applyTheme();
   document.documentElement.classList.toggle('main-admin', !!isAdminSession);   // only the main admin still sees the NOME box (staff can only ever see their own name)
   const mainTitle = document.getElementById('board-main-title');
-  if(mainTitle) mainTitle.textContent = APP_NAME;   // one editable name, same text in every mode/theme (RULES → APP → GUARDAR)
+  if(mainTitle){
+    // Same editable name everywhere (RULES → APP → GUARDAR), but MODO MOSAICO keeps its original
+    // multi-color look: first word orange, rest of the name in the gradient — classic/cthulhu stay plain.
+    if(goStaffOn() && currentTheme() !== 'cthulhu'){
+      const parts = APP_NAME.trim().split(/\s+/);
+      const first = escapeHtml(parts.shift() || APP_NAME);
+      const rest = escapeHtml(parts.join(' '));
+      mainTitle.innerHTML = '<span class="gs-go">' + first + '</span>' + (rest ? '<span class="gs-staff">' + rest + '</span>' : '');
+    } else {
+      mainTitle.textContent = APP_NAME;
+    }
+  }
   const gsTagline = document.getElementById('board-gostaff-tagline');
   if(gsTagline) gsTagline.classList.toggle('hidden', !goStaffOn());
   const adminLink = document.getElementById('schedule-override-link');
