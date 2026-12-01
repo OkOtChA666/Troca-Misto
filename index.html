@@ -1623,6 +1623,14 @@
   /* GoStaff · BENTO layout: solid-color tiles with a corner icon badge and a soft decorative ring, type-specimen style */
   html.gostaff-bento #panel-my-swaps{ padding:8px; }
   html.gostaff-bento #area-hub{ grid-auto-rows:104px; grid-auto-flow:dense; gap:10px; }
+  /* Let each person drag the tiles into their own order (SortableJS); ORGANIZAR button only shows in bento */
+  html.gostaff-bento #bento-organize-btn{ display:block !important; }
+  html.gostaff-bento #area-hub.bento-organizing .area-card{ cursor:grab; animation:bentoWiggle .25s ease-in-out infinite alternate; }
+  html.gostaff-bento #area-hub.bento-organizing .area-card:nth-child(even){ animation-delay:-.12s; }
+  html.gostaff-bento #area-hub .area-card.sortable-chosen{ opacity:.85; box-shadow:0 0 0 2px var(--amber), 0 10px 24px rgba(0,0,0,.5); cursor:grabbing; animation:none !important; }
+  html.gostaff-bento #area-hub .area-card.sortable-ghost{ opacity:.35; }
+  @keyframes bentoWiggle{ from{ transform:rotate(-1deg); } to{ transform:rotate(1deg); } }
+  @media (prefers-reduced-motion: reduce){ html.gostaff-bento #area-hub.bento-organizing .area-card{ animation:none; } }
   html.gostaff-bento #area-hub .area-card{ aspect-ratio:auto; border-radius:13px; padding:15px; gap:10px; justify-content:flex-end; position:relative; overflow:hidden; border:0; background-size:cover; background-position:center; }
   html.gostaff-bento #area-hub .area-card .ac-ic{ width:32px; height:32px; border-radius:13px 3px 9px 0; position:absolute; top:0; left:0; margin:0; background:#fff; color:#10151f; border:0; box-shadow:none; z-index:2; }
   html.gostaff-bento #area-hub .area-card .ac-t{ font:400 17px 'Urema',sans-serif; letter-spacing:.02em; line-height:1.2; position:relative; z-index:1; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.5); }
@@ -2663,6 +2671,7 @@
       <div class="swap-sort-tab active" id="area-tab-btn-swaps"><span>AS MINHAS TROCAS</span><div class="dash"></div></div>
       <div class="swap-sort-tab" id="area-tab-btn-tasks"><span>AS MINHAS TAREFAS<span id="my-tasks-badge"></span></span><div class="dash"></div></div>
     </div>
+    <button type="button" id="bento-organize-btn" class="hidden" style="display:none; margin:0 0 10px auto; background:none; border:0; color:var(--text-dim); font:700 11px var(--mono); letter-spacing:.1em; text-transform:uppercase; cursor:pointer; padding:6px 2px;">ORGANIZAR</button>
     <div id="area-hub">
       <div class="area-card fav" id="area-card-trocar" role="button" tabindex="0" style="display:none;"><div class="ac-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M21 7H4M7 21l-4-4 4-4M3 17h17"/></svg></div><div style="flex:1; min-width:0;"><div class="ac-t"><span class="ac-t-long">TROCAR</span><span class="ac-t-short">PROCURAR TROCA</span></div><div class="ac-s">Pedir folga ou trocar turno</div></div><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5a6788" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></div>
       <div class="area-card" id="area-card-ferramentas" role="button" tabindex="0" style="display:none;"><div class="ac-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></div><div style="flex:1; min-width:0;"><div class="ac-t">FERRAMENTAS</div><div class="ac-s">Voos, calculadoras e atalhos</div></div><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5a6788" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></div>
@@ -14210,6 +14219,84 @@ AREA_CARDS.forEach(([k, id]) => {
   });
 });
 renderAreaHubOrder();
+// ---- MODO MOSAICO: let each person drag the tiles into their own order, saved only on their own device ----
+// Hand-rolled (no external library): a finger/mouse drag lifts a tile into a floating copy that follows the
+// pointer, and swaps it into place with whichever tile it's currently over — like rearranging phone home-screen icons.
+const BENTO_ORDER_KEY = 'trocaMistoBentoOrder';
+function saveBentoCustomOrder(){
+  try{
+    const hub = document.getElementById('area-hub'); if(!hub) return;
+    const ids = Array.from(hub.children).filter(c => c.classList && c.classList.contains('area-card')).map(c => c.id);
+    localStorage.setItem(BENTO_ORDER_KEY, JSON.stringify(ids));
+  }catch(e){}
+}
+function applyBentoCustomOrder(){
+  try{
+    if(!(goStaffOn() && goStaffLayout() === 'bento')) return;
+    const hub = document.getElementById('area-hub'); if(!hub) return;
+    const saved = JSON.parse(localStorage.getItem(BENTO_ORDER_KEY) || 'null');
+    if(!Array.isArray(saved) || !saved.length) return;
+    saved.forEach(id => { const el = document.getElementById(id); if(el && hub.contains(el)) hub.appendChild(el); });
+  }catch(e){}
+}
+function setBentoOrganizing(on){
+  const hub = document.getElementById('area-hub'), btn = document.getElementById('bento-organize-btn'); if(!hub || !btn) return;
+  hub.classList.toggle('bento-organizing', on);
+  btn.textContent = on ? 'CONCLUÍDO' : 'ORGANIZAR';
+}
+(function(){
+  const btn = document.getElementById('bento-organize-btn'), hub = document.getElementById('area-hub');
+  if(!hub) return;
+  if(btn) btn.addEventListener('click', () => setBentoOrganizing(!hub.classList.contains('bento-organizing')));
+  // Tapping a tile while in organize mode should not navigate — stop the click before it reaches the
+  // tile's own handler (capture phase runs before it, regardless of registration order).
+  hub.addEventListener('click', e => { if(hub.classList.contains('bento-organizing')){ e.stopPropagation(); e.preventDefault(); } }, true);
+
+  let dragCard = null, ghost = null, startX = 0, startY = 0, pid = null;
+  hub.addEventListener('pointerdown', e => {
+    if(!hub.classList.contains('bento-organizing')) return;
+    const card = e.target.closest('.area-card'); if(!card || !hub.contains(card)) return;
+    dragCard = card; pid = e.pointerId; startX = e.clientX; startY = e.clientY;
+    const r = card.getBoundingClientRect();
+    ghost = card.cloneNode(true); ghost.removeAttribute('id');
+    ghost.style.cssText = `position:fixed; left:${r.left}px; top:${r.top}px; width:${r.width}px; height:${r.height}px; margin:0; z-index:999; pointer-events:none; box-shadow:0 16px 32px rgba(0,0,0,.55); transition:none; animation:none; transform:scale(1.05);`;
+    document.body.appendChild(ghost);
+    card.style.visibility = 'hidden';
+    try{ card.setPointerCapture(pid); }catch(_){}
+    e.preventDefault();
+  });
+  hub.addEventListener('pointermove', e => {
+    if(!dragCard || e.pointerId !== pid) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+    const prevPE = ghost.style.pointerEvents; ghost.style.pointerEvents = 'none';
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    ghost.style.pointerEvents = prevPE;
+    const target = under && under.closest && under.closest('.area-card');
+    if(target && target !== dragCard && hub.contains(target) && !target.classList.contains('hidden') && target.style.display !== 'none'){
+      const kids = Array.prototype.slice.call(hub.children);
+      if(kids.indexOf(dragCard) < kids.indexOf(target)) hub.insertBefore(dragCard, target.nextSibling);
+      else hub.insertBefore(dragCard, target);
+    }
+  });
+  const endDrag = e => {
+    if(!dragCard || (pid !== null && e.pointerId !== pid)) return;
+    if(ghost){ ghost.remove(); ghost = null; }
+    dragCard.style.visibility = '';
+    try{ dragCard.releasePointerCapture(pid); }catch(_){}
+    saveBentoCustomOrder();
+    dragCard = null; pid = null;
+  };
+  hub.addEventListener('pointerup', endDrag);
+  hub.addEventListener('pointercancel', endDrag);
+})();
+applyBentoCustomOrder();
+// Several things re-run renderAreaHubOrder() (theme switch, favourites, live settings) and would otherwise
+// wipe the person's saved drag order every time — always re-apply it right after.
+(function(){
+  const _origRenderAreaHubOrder = renderAreaHubOrder;
+  renderAreaHubOrder = function(){ _origRenderAreaHubOrder(); try{ applyBentoCustomOrder(); }catch(e){} };
+})();
 [['area-card-trocar', () => closeMySwaps()],
  ['area-card-ferramentas', () => openTools()],
  ['area-card-swaps', () => document.getElementById('area-tab-btn-swaps').click()],
