@@ -3267,6 +3267,13 @@
         </span>
       </label>
       <label style="display:flex; align-items:center; gap:12px; cursor:pointer; text-transform:none; letter-spacing:normal; margin-top:16px; justify-content:space-between;">
+        <span style="font-family:var(--sans); font-size:13px; font-style:italic; color:var(--text-dim);">Robot explica os cartões<span style="display:block; margin-top:3px; font-size:11px; opacity:.75;">MODO MOSAICO: mensagem escrita letra a letra ao tocar num cartão</span></span>
+        <span class="pill-toggle">
+          <input type="checkbox" id="bot-talk-enabled-toggle" checked>
+          <span class="pill-track"></span>
+        </span>
+      </label>
+      <label style="display:flex; align-items:center; gap:12px; cursor:pointer; text-transform:none; letter-spacing:normal; margin-top:16px; justify-content:space-between;">
         <span style="font-family:var(--sans); font-size:13px; font-style:italic; color:var(--text-dim);">Contribuidor nos cartões</span>
         <span class="pill-toggle">
           <input type="checkbox" id="sup-card-toggle" checked>
@@ -3807,6 +3814,12 @@ async function loadLegalFooterEnabled(){
   applyLegalFooter();
 }
 async function saveLegalFooterEnabled(){ return await dbSetShared('legalFooterEnabled', { value: legalFooterEnabled }); }
+// MODO MOSAICO: the bot icon's typed-out card explanations (RULES → APP), on by default
+let botTalkEnabled = true;
+async function loadBotTalkEnabled(){
+  try{ const doc = await dbGetShared('botTalkEnabled', null); botTalkEnabled = doc ? !!doc.value : true; }catch(e){ botTalkEnabled = true; }
+}
+async function saveBotTalkEnabled(){ return await dbSetShared('botTalkEnabled', { value: botTalkEnabled }); }
 const PP_DEFAULT = [
 'O TROCA-MISTO é uma plataforma independente, desenvolvida para facilitar a organização de horários, folgas e trocas de turnos entre colegas. Não constitui uma plataforma oficial da entidade empregadora, nem representa ou substitui os seus sistemas internos.',
 '',
@@ -6146,8 +6159,11 @@ function applyAdminVisibility(){
         const d = new Date(), h = d.getHours();
         const greet = h < 6 ? 'BOA NOITE' : h < 13 ? 'BOM DIA' : h < 20 ? 'BOA TARDE' : 'BOA NOITE';
         const w = window._bentoWeather;
-        const extra = bentoGreetExtra();
-        tEl.textContent = 'OLÁ, ' + greet + (extra ? '. ' + extra : '');
+        // while the bot is "talking" (see botSay below), leave its typed message alone instead of overwriting it
+        if(!window._botSpeaking){
+          const extra = bentoGreetExtra();
+          tEl.textContent = 'OLÁ, ' + greet + (extra ? '. ' + extra : '');
+        }
         wEl.textContent = w ? (wIcon(w.code) + ' ' + w.tMax + '°') : ''; };
       paint(); setInterval(paint, 15000);
       // a grab-bag of little one-off actions for the bot icon, fired one at a time at a random moment —
@@ -6178,6 +6194,45 @@ function applyAdminVisibility(){
           scheduleBotAction();
         }, 1500 + Math.random() * 3000);
       })();
+      // Tapping a bento card still opens it instantly like before; the bot just also explains what it does,
+      // typed out letter by letter (old Game Boy dialogue style) in its own greeting spot. Add more cards here
+      // any time a new one needs its own line.
+      const CARD_MESSAGES = {
+        'area-card-trocar': 'Aqui procuras e pedes trocas de turno.',
+        'area-card-ferramentas': 'Aqui tens o turnaround, voos e outras ferramentas.',
+        'area-card-tasks': 'Aqui vês as tuas tarefas de hoje: voos, portas e balcões.',
+        'area-card-swaps': 'Aqui vês as trocas que já pediste ou aceitaste.',
+        'area-card-agenda': 'Aqui vês a tua agenda e horário.',
+        'area-card-reqs': 'Aqui vês os teus pedidos.',
+        'area-card-extra': 'Aqui registas as tuas horas extra.',
+        'area-card-msched': 'Aqui alteras o horário de um colega.',
+        'area-card-double': 'Aqui organizas um turno duplo.',
+        'area-card-themes': 'Aqui escolhes o tema da aplicação.',
+        'area-card-prefs': 'Aqui ajustas as tuas definições.',
+        'area-card-support': 'Aqui falas com o suporte.',
+      };
+      let botSayToken = 0;
+      window._botSpeaking = false;
+      const botSay = (text, holdMs) => {
+        const tEl = document.getElementById('bento-greet-text'); if(!tEl) return;
+        const token = ++botSayToken;
+        window._botSpeaking = true;
+        tEl.textContent = '';
+        let i = 0;
+        const step = () => {
+          if(token !== botSayToken) return;   // a newer message took over before this one finished
+          if(i <= text.length){ tEl.textContent = text.slice(0, i); i++; setTimeout(step, 22); }
+          else{ setTimeout(() => { if(token === botSayToken){ window._botSpeaking = false; paint(); } }, holdMs || 2200); }
+        };
+        step();
+        playBotAction(BOT_ACTIONS[Math.floor(Math.random() * BOT_ACTIONS.length)]);   // a little extra life while it "talks"
+      };
+      document.getElementById('area-hub').addEventListener('click', e => {
+        const hub = document.getElementById('area-hub');
+        if(hub.classList.contains('bento-organizing')) return;   // mid-drag taps don't count
+        const card = e.target.closest('.area-card'); if(!card) return;
+        const msg = CARD_MESSAGES[card.id]; if(msg && botTalkEnabled) botSay(msg);
+      });
       // IPMA (free, official PT weather, no key) for Faro: first resolve Faro's globalIdLocal from the
       // district/island list (cached indefinitely — it never changes), then pull today's daily forecast
       // (cached 60min — IPMA's daily file only updates a few times a day anyway).
@@ -11833,6 +11888,7 @@ document.getElementById('custom2-toggle-btn').addEventListener('click', () => {
   document.getElementById('app-name-input').value = APP_NAME;
   document.getElementById('theme-pro-enabled-toggle').checked = themeProEnabled;
   document.getElementById('legal-footer-enabled-toggle').checked = legalFooterEnabled;
+  document.getElementById('bot-talk-enabled-toggle').checked = botTalkEnabled;
   document.getElementById('support-link-enabled-toggle').checked = supportLinkEnabled;
   document.getElementById('live-search-look-toggle').checked = liveSearchLook;
   loadFlAirlines().then(() => { document.getElementById('flight-airlines-input').value = flAirlines; renderAirlineChips(); });
@@ -12093,6 +12149,15 @@ document.getElementById('legal-footer-enabled-toggle').addEventListener('change'
   const ok = await saveLegalFooterEnabled();
   if(!ok){
     legalFooterEnabled = !newValue; applyLegalFooter(); e.target.checked = legalFooterEnabled;
+    showConfirmDialog('Não foi possível guardar esta alteração agora (limite de pedidos atingido). Tenta novamente dentro de alguns instantes.', () => {}, false, 'OK', false, null, null, true);
+  }
+});
+document.getElementById('bot-talk-enabled-toggle').addEventListener('change', async (e) => {
+  const newValue = e.target.checked;
+  botTalkEnabled = newValue;
+  const ok = await saveBotTalkEnabled();
+  if(!ok){
+    botTalkEnabled = !newValue; e.target.checked = botTalkEnabled;
     showConfirmDialog('Não foi possível guardar esta alteração agora (limite de pedidos atingido). Tenta novamente dentro de alguns instantes.', () => {}, false, 'OK', false, null, null, true);
   }
 });
@@ -13132,6 +13197,7 @@ Promise.all([
   loadTrocaSobreTrocaEnabled(),
   loadTrocaFormFeatureEnabled(),
   loadLegalFooterEnabled(),
+  loadBotTalkEnabled(),
   loadSupportLinkEnabled(),
   loadLiveSearchLook(),
   loadNotificationsEnabled(),
