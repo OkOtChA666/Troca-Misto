@@ -6221,7 +6221,7 @@ function applyAdminVisibility(){
         let i = 0;
         const step = () => {
           if(token !== botSayToken) return;   // a newer message took over before this one finished
-          if(i <= text.length){ tEl.textContent = text.slice(0, i); i++; setTimeout(step, 22); }
+          if(i <= text.length){ tEl.textContent = text.slice(0, i); i++; setTimeout(step, 38); }
           else{ setTimeout(() => { if(token === botSayToken){ window._botSpeaking = false; paint(); } }, holdMs || 2200); }
         };
         step();
