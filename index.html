@@ -6095,7 +6095,7 @@ function applyAdminVisibility(){
         const hh = String(h).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
         const w = window._bentoWeather;
         tEl.textContent = 'OLÁ, ' + greet;
-        wEl.textContent = w ? (wIcon(w.code) + ' ' + w.tMin + '°–' + w.tMax + '°') : '';
+        wEl.textContent = w ? (wIcon(w.code) + ' ' + w.tMax + '°') : '';
         cEl.textContent = hh + ':' + mm; };
       paint(); setInterval(paint, 15000);
       // IPMA (free, official PT weather, no key) for Faro: first resolve Faro's globalIdLocal from the
