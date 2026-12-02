@@ -1629,6 +1629,10 @@
   html.gostaff-bento #area-hub .area-card.sortable-chosen{ opacity:.85; box-shadow:0 0 0 2px var(--amber), 0 10px 24px rgba(0,0,0,.5); cursor:grabbing; animation:none !important; }
   html.gostaff-bento #area-hub .area-card.sortable-ghost{ opacity:.35; }
   @keyframes bentoWiggle{ from{ transform:rotate(-1deg); } to{ transform:rotate(1deg); } }
+  /* the little bot icon beside the greeting jiggles at random moments, just for fun */
+  @keyframes botJiggle{ 0%{ transform:rotate(0); } 15%{ transform:rotate(-16deg); } 30%{ transform:rotate(13deg); } 45%{ transform:rotate(-9deg); } 60%{ transform:rotate(6deg); } 75%{ transform:rotate(-3deg); } 100%{ transform:rotate(0); } }
+  #bento-greet-icon.jiggle{ animation:botJiggle .6s ease-in-out; }
+  @media (prefers-reduced-motion: reduce){ #bento-greet-icon.jiggle{ animation:none; } }
   @media (prefers-reduced-motion: reduce){ html.gostaff-bento #area-hub.bento-organizing .area-card{ animation:none; } }
   html.gostaff-bento #area-hub .area-card{ aspect-ratio:auto; border-radius:13px; padding:15px; gap:10px; justify-content:flex-end; position:relative; overflow:hidden; border:0; background-size:cover; background-position:center; }
   html.gostaff-bento #area-hub .area-card .ac-ic{ width:32px; height:32px; border-radius:13px 3px 9px 0; position:absolute; top:0; left:0; margin:0; background:#fff; color:#10151f; border:0; box-shadow:none; z-index:2; }
@@ -2308,9 +2312,11 @@
         ÁREA PESSOAL<span id="my-area-badge"></span>
       </span>
       <span id="bento-greeting" style="display:none; flex:1; align-items:center; justify-content:space-between; color:var(--amber); font-family:var(--mono); letter-spacing:.04em; text-transform:uppercase;">
-        <span id="bento-greet-text"></span>
-        <span id="bento-greet-weather"></span>
-        <span id="bento-greet-clock"></span>
+        <span style="display:inline-flex; align-items:center; gap:6px; min-width:0;">
+          <svg id="bento-greet-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none; transform-origin:12px 20px;"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+          <span id="bento-greet-text"></span>
+        </span>
+        <span id="bento-greet-weather" style="flex:none;"></span>
       </span>
       <span class="header-divider" id="my-swaps-div">|</span>
       <span id="sf-link" class="stat-link" style="align-items:center; gap:5px; color:var(--cyan);" title="Lista de voos">LISTA DE VOOS</span>
@@ -6086,18 +6092,44 @@ function applyAdminVisibility(){
     const bg = document.getElementById('bento-greeting'); if(bg) bg.style.display = isBento ? 'flex' : 'none';
     if(isBento && !window._bentoGreetingStarted){
       window._bentoGreetingStarted = true;
+      // A small, growing list of reminders tacked onto the greeting ("OLÁ, BOM DIA. <phrase>") when a condition
+      // is true — e.g. close to clocking in/out today. Each entry can list several phrases; one is picked at
+      // random so it isn't always the exact same wording. Add more entries here whenever a new one is wanted.
+      const GREET_EXTRAS = [
+        { id:'clockin-soon', test: (sh, now) => sh && sh.work && now >= sh.s0 - 5 && now < sh.s0,
+          phrases: ['Não te esqueças de picar a entrada!'] },
+        { id:'clockout-soon', test: (sh, now) => sh && sh.work && now >= sh.e0 - 5 && now < sh.e0,
+          phrases: ['Estás quase a sair. Não te esqueças de picar!'] },
+      ];
+      const bentoGreetExtra = () => {
+        try{
+          const me = DATA.workers.find(w => w.id === window._loggedId); if(!me) return '';
+          const sh = mtShiftBounds(me); if(!sh || !sh.work) return '';
+          const d = new Date(); let now = d.getHours() * 60 + d.getMinutes();
+          if(sh.e0 > 1440 && now < sh.s0) now += 1440;   // past midnight, shift crosses into the next day
+          for(const g of GREET_EXTRAS){ if(g.test(sh, now)){ const l = g.phrases; return l[Math.floor(Math.random() * l.length)]; } }
+          return '';
+        }catch(e){ return ''; }
+      };
       const wIcon = (c) => [1].includes(c) ? '☀️' : [2,3,25].includes(c) ? '⛅' : [4,5,24,27].includes(c) ? '☁️' : [16,17,26].includes(c) ? '🌫️' : [18,28].includes(c) ? '❄️' : [19,20,23].includes(c) ? '⛈️' : [21,29,30].includes(c) ? '🌨️' : [6,7,8,9,10,11,12,13,14,15].includes(c) ? '🌧️' : '';
       const paint = () => {
-        const tEl = document.getElementById('bento-greet-text'); const wEl = document.getElementById('bento-greet-weather'); const cEl = document.getElementById('bento-greet-clock');
+        const tEl = document.getElementById('bento-greet-text'); const wEl = document.getElementById('bento-greet-weather');
         if(!tEl) return;
         const d = new Date(), h = d.getHours();
         const greet = h < 6 ? 'BOA NOITE' : h < 13 ? 'BOM DIA' : h < 20 ? 'BOA TARDE' : 'BOA NOITE';
-        const hh = String(h).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
         const w = window._bentoWeather;
-        tEl.textContent = 'OLÁ, ' + greet;
-        wEl.textContent = w ? (wIcon(w.code) + ' ' + w.tMax + '°') : '';
-        cEl.textContent = hh + ':' + mm; };
+        const extra = bentoGreetExtra();
+        tEl.textContent = 'OLÁ, ' + greet + (extra ? '. ' + extra : '');
+        wEl.textContent = w ? (wIcon(w.code) + ' ' + w.tMax + '°') : ''; };
       paint(); setInterval(paint, 15000);
+      // the bot icon jiggles every so often at a random moment, just for fun — not on a fixed tick
+      (function scheduleBotJiggle(){
+        setTimeout(() => {
+          const icon = document.getElementById('bento-greet-icon');
+          if(icon){ icon.classList.remove('jiggle'); void icon.offsetWidth; icon.classList.add('jiggle'); }
+          scheduleBotJiggle();
+        }, 4000 + Math.random() * 7000);
+      })();
       // IPMA (free, official PT weather, no key) for Faro: first resolve Faro's globalIdLocal from the
       // district/island list (cached indefinitely — it never changes), then pull today's daily forecast
       // (cached 60min — IPMA's daily file only updates a few times a day anyway).
