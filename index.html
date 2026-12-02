@@ -1629,10 +1629,16 @@
   html.gostaff-bento #area-hub .area-card.sortable-chosen{ opacity:.85; box-shadow:0 0 0 2px var(--amber), 0 10px 24px rgba(0,0,0,.5); cursor:grabbing; animation:none !important; }
   html.gostaff-bento #area-hub .area-card.sortable-ghost{ opacity:.35; }
   @keyframes bentoWiggle{ from{ transform:rotate(-1deg); } to{ transform:rotate(1deg); } }
-  /* the little bot icon beside the greeting jiggles at random moments, just for fun */
+  /* the little bot icon beside the greeting has some "life": a constant gentle bob, an occasional jiggle,
+     and an occasional blink — each on its own random timer, so it never repeats the same way twice */
+  @keyframes botBob{ 0%, 100%{ transform:translateY(0); } 50%{ transform:translateY(-1.5px); } }
+  #bento-greet-icon-wrap{ animation:botBob 2.6s ease-in-out infinite; }
   @keyframes botJiggle{ 0%{ transform:rotate(0); } 15%{ transform:rotate(-16deg); } 30%{ transform:rotate(13deg); } 45%{ transform:rotate(-9deg); } 60%{ transform:rotate(6deg); } 75%{ transform:rotate(-3deg); } 100%{ transform:rotate(0); } }
   #bento-greet-icon.jiggle{ animation:botJiggle .6s ease-in-out; }
-  @media (prefers-reduced-motion: reduce){ #bento-greet-icon.jiggle{ animation:none; } }
+  @keyframes botBlink{ 0%, 100%{ transform:scaleY(1); } 50%{ transform:scaleY(.1); } }
+  #bento-eye-l, #bento-eye-r{ transform-box:fill-box; transform-origin:center; }
+  #bento-greet-icon.blink #bento-eye-l, #bento-greet-icon.blink #bento-eye-r{ animation:botBlink .22s ease-in-out; }
+  @media (prefers-reduced-motion: reduce){ #bento-greet-icon-wrap{ animation:none; } #bento-greet-icon.jiggle, #bento-greet-icon.blink #bento-eye-l, #bento-greet-icon.blink #bento-eye-r{ animation:none; } }
   @media (prefers-reduced-motion: reduce){ html.gostaff-bento #area-hub.bento-organizing .area-card{ animation:none; } }
   html.gostaff-bento #area-hub .area-card{ aspect-ratio:auto; border-radius:13px; padding:15px; gap:10px; justify-content:flex-end; position:relative; overflow:hidden; border:0; background-size:cover; background-position:center; }
   html.gostaff-bento #area-hub .area-card .ac-ic{ width:32px; height:32px; border-radius:13px 3px 9px 0; position:absolute; top:0; left:0; margin:0; background:#fff; color:#10151f; border:0; box-shadow:none; z-index:2; }
@@ -2313,7 +2319,9 @@
       </span>
       <span id="bento-greeting" style="display:none; flex:1; align-items:center; justify-content:space-between; color:var(--amber); font-family:var(--mono); letter-spacing:.04em; text-transform:uppercase;">
         <span style="display:inline-flex; align-items:center; gap:6px; min-width:0;">
-          <svg id="bento-greet-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none; transform-origin:12px 20px;"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+          <span id="bento-greet-icon-wrap" style="display:inline-flex; flex:none;">
+            <svg id="bento-greet-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none; transform-origin:12px 20px;"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path id="bento-eye-l" d="M15 13v2"/><path id="bento-eye-r" d="M9 13v2"/></svg>
+          </span>
           <span id="bento-greet-text"></span>
         </span>
         <span id="bento-greet-weather" style="flex:none;"></span>
@@ -6122,13 +6130,24 @@ function applyAdminVisibility(){
         tEl.textContent = 'OLÁ, ' + greet + (extra ? '. ' + extra : '');
         wEl.textContent = w ? (wIcon(w.code) + ' ' + w.tMax + '°') : ''; };
       paint(); setInterval(paint, 15000);
-      // the bot icon jiggles every so often at a random moment, just for fun — not on a fixed tick
+      // the bot icon jiggles and blinks every so often at random moments, each on its own timer, just for fun
       (function scheduleBotJiggle(){
         setTimeout(() => {
           const icon = document.getElementById('bento-greet-icon');
           if(icon){ icon.classList.remove('jiggle'); void icon.offsetWidth; icon.classList.add('jiggle'); }
           scheduleBotJiggle();
         }, 4000 + Math.random() * 7000);
+      })();
+      (function scheduleBotBlink(){
+        setTimeout(() => {
+          const icon = document.getElementById('bento-greet-icon');
+          if(icon){
+            icon.classList.remove('blink'); void icon.offsetWidth; icon.classList.add('blink');
+            // every so often, blink twice in a row (quick double-blink) instead of once
+            if(Math.random() < 0.25) setTimeout(() => { icon.classList.remove('blink'); void icon.offsetWidth; icon.classList.add('blink'); }, 260);
+          }
+          scheduleBotBlink();
+        }, 1800 + Math.random() * 3500);
       })();
       // IPMA (free, official PT weather, no key) for Faro: first resolve Faro's globalIdLocal from the
       // district/island list (cached indefinitely — it never changes), then pull today's daily forecast
