@@ -10018,7 +10018,7 @@ function renderPrefs(){
   flip('pref-help-toggle', () => prefSet('pedHelp', !prefGet('pedHelp', false)));
   flip('pref-dbl-toggle', () => prefSet('hideDbl', !prefGet('hideDbl', false)));
   { const b = document.getElementById('pref-gostaff-toggle'); if(b) b.addEventListener('click', () => { try{ localStorage.setItem('trocaMistoGoStaffOn', goStaffOn() ? '0' : '1'); }catch(e){} location.reload(); }); }
-  { const b = document.getElementById('pref-bentofit-toggle'); if(b) b.addEventListener('click', () => { prefSet('bentoFit', !bentoFitOn()); try{ bentoFitTitles(); }catch(e){} }); }
+  flip('pref-bentofit-toggle', () => { prefSet('bentoFit', !bentoFitOn()); try{ bentoFitTitles(); }catch(e){} });
   ['4','6','8'].forEach(v => flip('pref-h-' + v, () => { const a = (prefGet('h', []) || []).slice(), i = a.indexOf(v); if(i >= 0) a.splice(i, 1); else a.push(v); prefSet('h', a); applySearchDefaults(); }));
   flip('pref-at', () => { prefSet('at', !prefGet('at', false)); if(prefGet('h', null) === null) prefSet('h', []); applySearchDefaults(); });
   flip('pref-ip', () => { prefSet('ip', !prefGet('ip', false)); if(prefGet('h', null) === null) prefSet('h', []); applySearchDefaults(); });
