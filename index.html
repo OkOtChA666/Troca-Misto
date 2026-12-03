@@ -1660,7 +1660,7 @@
   @media (prefers-reduced-motion: reduce){ html.gostaff-bento #area-hub.bento-organizing .area-card{ animation:none; } }
   html.gostaff-bento #area-hub .area-card{ aspect-ratio:auto; border-radius:13px; padding:15px; gap:10px; justify-content:flex-end; position:relative; overflow:hidden; border:0; background-size:cover; background-position:center; }
   html.gostaff-bento #area-hub .area-card .ac-ic{ width:32px; height:32px; border-radius:13px 3px 9px 0; position:absolute; top:0; left:0; margin:0; background:#fff; color:#10151f; border:0; box-shadow:none; z-index:2; }
-  html.gostaff-bento #area-hub .area-card .ac-t{ font:400 17px 'Urema',sans-serif; letter-spacing:.02em; line-height:1.2; position:relative; z-index:1; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+  html.gostaff-bento #area-hub .area-card .ac-t{ font:400 17px 'Urema',sans-serif; letter-spacing:.02em; line-height:1.2; position:relative; z-index:1; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.5); overflow-wrap:anywhere; word-break:break-word; }
   html.gostaff-bento #area-hub .area-card .ac-s{ position:relative; z-index:1; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.5); }
   html.gostaff-bento #area-hub .area-card > div:not(.ac-ic){ flex:none !important; padding:0 !important; align-self:stretch !important; }
   html.gostaff-bento #area-hub .area-card::before{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(6,8,14,.82) 0%, rgba(6,8,14,.35) 48%, transparent 75%); pointer-events:none; z-index:0; }
@@ -9990,6 +9990,9 @@ function renderPrefs(){
   }
   { const gsOn = goStaffOn();
     html += box(line(head('MODO MOSAICO') + desc('Plataforma com novo aspecto visual.'), sw('pref-gostaff-toggle', gsOn)));
+    if(gsOn && goStaffLayout() === 'bento'){
+      html += box(line(head('AUTO AJUSTAR "CARDS"') + desc('Encolhe o texto dos cartões para nunca sair da caixa.'), sw('pref-bentofit-toggle', bentoFitOn())));
+    }
   }
   try{ if(themeProAvailable()){
     html += '<div id="pref-themes-row" role="button" tabindex="0" style="border:1px solid var(--border); background:var(--panel-2); border-radius:14px; padding:14px 16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; cursor:pointer;">' +
@@ -10015,6 +10018,7 @@ function renderPrefs(){
   flip('pref-help-toggle', () => prefSet('pedHelp', !prefGet('pedHelp', false)));
   flip('pref-dbl-toggle', () => prefSet('hideDbl', !prefGet('hideDbl', false)));
   { const b = document.getElementById('pref-gostaff-toggle'); if(b) b.addEventListener('click', () => { try{ localStorage.setItem('trocaMistoGoStaffOn', goStaffOn() ? '0' : '1'); }catch(e){} location.reload(); }); }
+  { const b = document.getElementById('pref-bentofit-toggle'); if(b) b.addEventListener('click', () => { prefSet('bentoFit', !bentoFitOn()); try{ bentoFitTitles(); }catch(e){} }); }
   ['4','6','8'].forEach(v => flip('pref-h-' + v, () => { const a = (prefGet('h', []) || []).slice(), i = a.indexOf(v); if(i >= 0) a.splice(i, 1); else a.push(v); prefSet('h', a); applySearchDefaults(); }));
   flip('pref-at', () => { prefSet('at', !prefGet('at', false)); if(prefGet('h', null) === null) prefSet('h', []); applySearchDefaults(); });
   flip('pref-ip', () => { prefSet('ip', !prefGet('ip', false)); if(prefGet('h', null) === null) prefSet('h', []); applySearchDefaults(); });
@@ -14327,6 +14331,31 @@ const AREA_FAV_KEY = 'trocaMistoAreaFavs';
 const AREA_CARDS = [['tasks', 'area-card-tasks'], ['swaps', 'area-card-swaps'], ['agenda', 'area-card-agenda'], ['reqs', 'area-card-reqs'], ['extra', 'area-card-extra'], ['msched', 'area-card-msched'], ['double', 'area-card-double'], ['themes', 'area-card-themes'], ['prefs', 'area-card-prefs']];
 function areaFavs(){ try{ const v = localStorage.getItem(AREA_FAV_KEY); if(v === null) return ['tasks']; const a = JSON.parse(v); return Array.isArray(a) ? a.filter(k => k !== 'double') : ['tasks']; }catch(e){ return ['tasks']; } }   // TURNO DUPLO (beta) can't be a favourite
 function areaSaveFavs(a){ try{ localStorage.setItem(AREA_FAV_KEY, JSON.stringify(a)); }catch(e){} }
+// MODO MOSAICO: a plain one-word title (FERRAMENTAS, DEFINIÇÕES...) has no space to wrap on, so on a narrow
+// phone it would spill past its own card. Shrinking the font until the word fits on one line looks far
+// cleaner than letting it break mid-word (which overflow-wrap:anywhere, kept as a last-resort safety net,
+// would otherwise do). Titles with their own small-label/big-word layout (TAREFAS, TROCAS...) are untouched.
+function bentoFitOn(){ return !!prefGet('bentoFit', true); }   // AUTO AJUSTAR "CARDS" in ÁREA PESSOAL, on by default, saved per person
+function bentoFitTitles(){
+  if(!(goStaffOn() && goStaffLayout() === 'bento')) return;
+  try{
+    document.querySelectorAll('#area-hub .area-card .ac-t').forEach(el => {
+      if(el.querySelector('.ac-t-short')) return;
+      if(!bentoFitOn()){ el.style.fontSize = ''; el.style.whiteSpace = ''; return; }   // off: back to the fixed size (long words may wrap mid-word, as a fallback)
+      const maxSize = 17, minSize = 10;
+      el.style.whiteSpace = 'nowrap';
+      let size = maxSize;
+      el.style.fontSize = size + 'px';
+      while(el.scrollWidth > el.clientWidth && size > minSize){
+        size -= 0.5;
+        el.style.fontSize = size + 'px';
+      }
+      el.style.whiteSpace = '';
+    });
+  }catch(e){}
+}
+let _bentoFitResizeT = null;
+window.addEventListener('resize', () => { clearTimeout(_bentoFitResizeT); _bentoFitResizeT = setTimeout(bentoFitTitles, 150); });
 function renderAreaHubOrder(){
   const hub = document.getElementById('area-hub'); if(!hub) return;
   const favs = areaFavs();
@@ -14344,6 +14373,7 @@ function renderAreaHubOrder(){
   rest.forEach(([k, id]) => hub.appendChild(document.getElementById(id)));
   try{ const sc = document.getElementById('area-card-support'); if(sc){ hub.appendChild(sc); sc.style.display = goStaffOn() ? 'none' : ''; } }catch(e){}   // SUPORTE card: always last (GoStaff: lives in DEFINIÇÕES instead)
   AREA_CARDS.forEach(([k, id]) => { const c = document.getElementById(id), on = favs.indexOf(k) >= 0; c.classList.toggle('fav', on); const b = c.querySelector('.ac-fav'); if(b){ b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? 'Remover dos favoritos' : 'Marcar como favorito'; } });
+  try{ bentoFitTitles(); }catch(e){}
 }
 AREA_CARDS.forEach(([k, id]) => {
   const c = document.getElementById(id); if(!c) return;
