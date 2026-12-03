@@ -14336,21 +14336,41 @@ function areaSaveFavs(a){ try{ localStorage.setItem(AREA_FAV_KEY, JSON.stringify
 // cleaner than letting it break mid-word (which overflow-wrap:anywhere, kept as a last-resort safety net,
 // would otherwise do). Titles with their own small-label/big-word layout (TAREFAS, TROCAS...) are untouched.
 function bentoFitOn(){ return !!prefGet('bentoFit', true); }   // AUTO AJUSTAR "CARDS" in ÁREA PESSOAL, on by default, saved per person
+function bentoFitEl(el){
+  // each card keeps its own natural size (the hero card's title is deliberately bigger than the rest) —
+  // read that size once and only ever shrink down from it, never force every title to the same size
+  if(!el.dataset.bfBase) el.dataset.bfBase = parseFloat(getComputedStyle(el).fontSize) || 17;
+  const maxSize = parseFloat(el.dataset.bfBase), minSize = Math.max(7, maxSize * 0.4);
+  // the title is a flex item with nothing pinning its width, so while it's set to nowrap its own box just
+  // grows to fit the text — comparing against its own clientWidth would always read as "it fits". The
+  // card itself is a fixed-size grid cell, so that's the real, stable limit to measure against.
+  const card = el.closest('.area-card');
+  const cs = card ? getComputedStyle(card) : null;
+  const avail = card ? Math.max(20, card.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0)) : el.clientWidth;
+  el.style.whiteSpace = 'nowrap';
+  let size = maxSize;
+  el.style.fontSize = size + 'px';
+  while(el.scrollWidth > avail && size > minSize){
+    size -= 0.5;
+    el.style.fontSize = size + 'px';
+  }
+  el.style.whiteSpace = '';
+}
 function bentoFitTitles(){
   if(!(goStaffOn() && goStaffLayout() === 'bento')) return;
   try{
     document.querySelectorAll('#area-hub .area-card .ac-t').forEach(el => {
-      if(el.querySelector('.ac-t-short')) return;
-      if(!bentoFitOn()){ el.style.fontSize = ''; el.style.whiteSpace = ''; return; }   // off: back to the fixed size (long words may wrap mid-word, as a fallback)
-      const maxSize = 17, minSize = 10;
-      el.style.whiteSpace = 'nowrap';
-      let size = maxSize;
-      el.style.fontSize = size + 'px';
-      while(el.scrollWidth > el.clientWidth && size > minSize){
-        size -= 0.5;
-        el.style.fontSize = size + 'px';
+      const short = el.querySelector('.ac-t-short'), main = short ? short.querySelector('.at-main') : null;
+      // .at-main is always a single word (TROCAS, AGENDA, TAREFAS...) by how the markup splits it, so it
+      // always needs the fit treatment; a plain title only needs it when it has no space of its own to
+      // wrap on (FERRAMENTAS, DEFINIÇÕES) — one WITH a space (PROCURAR TROCA) already wraps fine on its own
+      const target = main || (el.textContent.trim().indexOf(' ') < 0 ? el : null);
+      if(!bentoFitOn()){
+        el.style.fontSize = ''; el.style.whiteSpace = '';
+        if(main) main.style.fontSize = '';
+        return;
       }
-      el.style.whiteSpace = '';
+      if(target) bentoFitEl(target);
     });
   }catch(e){}
 }
