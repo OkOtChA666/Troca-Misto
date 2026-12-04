@@ -14829,7 +14829,7 @@ function sfDepKey(fkey){
 function sfSupFor(t, colr){
   try{
     if(GROUP === 'sup' || (colr !== '#0066cc' && colr !== '#dbffaa') || !SUPC || !SUPC.c || SUPC.date !== sfToday()) return '';
-    const id = SUPC.c[sfDepKey(t[5])]; if(!id) return '';
+    const id = sfSupIdFor(t, colr); if(!id) return '';
     if(!SUP_NAMES){ SUP_NAMES = {}; dbGetShared('schedule', null, 'sup').then(d => { if(d && d.workers){ d.workers.forEach(w => { SUP_NAMES[w.id] = w.name; }); if(mtOpenOverlay()) renderMyTasks(); } }).catch(() => {}); }
     if(SUP_PHOTOS === null){ SUP_PHOTOS = {}; dbGetShared('photos', null, 'sup').then(d => { if(d && typeof d === 'object'){ SUP_PHOTOS = d; if(mtOpenOverlay()) renderMyTasks(); } }).catch(() => {}); }
     return String(SUP_NAMES[id] || '').toUpperCase();   // same format as the other staff names: SURNAME GIVEN
@@ -14839,7 +14839,11 @@ let SUP_PHOTOS = null;   // photos of the supervisors (their own department's ph
 function sfSupIdFor(t, colr){
   try{
     if(GROUP === 'sup' || (colr !== '#0066cc' && colr !== '#dbffaa') || !SUPC || !SUPC.c || SUPC.date !== sfToday()) return '';
-    return String(SUPC.c[sfDepKey(t[5])] || '');
+    let id = SUPC.c[sfDepKey(t[5])];
+    // Planete leaves the flight key (t[5]) blank on some task rows — an LR reinforcement entry looks like
+    // one of them — so fall back to the already-resolved key the rest of the task card uses successfully
+    if(!id){ const k2 = mtKey(t); if(k2 && k2 !== t[5]) id = SUPC.c[sfDepKey(k2)]; }
+    return String(id || '');
   }catch(e){ return ''; }
 }
 let MT_TEAM_FOR = null, MT_TEAM_ALL = [];
@@ -15083,7 +15087,9 @@ function mtTeamHtml(t, colr, rowKey){
            if(later.length) it.push({ t: 'A SEGUIR', c: '#3a4f7c', b: srt(later).map(x => laterRow(x)).join('') });
            return it;
          })()) +
-         (colr === '#0099ff' && isCommon ? '<div class="mt-desk-toggle" role="switch" aria-checked="' + mtShowDesks() + '"><span>MOSTRAR BALCÕES</span><span class="mt-sw' + (mtShowDesks() ? ' on' : '') + '"></span></div>' : '') + '</div>';
+         (colr === '#0099ff' && isCommon ? '<div class="mt-desk-toggle" role="switch" aria-checked="' + mtShowDesks() + '"><span>MOSTRAR BALCÕES</span><span class="mt-sw' + (mtShowDesks() ? ' on' : '') + '"></span></div>' : '') +
+         // TEMPORARY: tracking down why the SUPERVISOR line is missing for Gonçalo specifically — remove once found
+         (String(mtStaffId()) === ADMIN_STAFF_ID ? '<div style="font-family:monospace; font-size:9px; opacity:.6; padding:4px 10px; word-break:break-all;">DBG supId=' + JSON.stringify(supId) + ' sup=' + JSON.stringify(sup) + ' GROUP=' + JSON.stringify(GROUP) + ' SUPC=' + (SUPC ? JSON.stringify({ date: SUPC.date, today: sfToday(), hasC: !!SUPC.c, depKey: sfDepKey(t[5]), idForKey: SUPC.c ? SUPC.c[sfDepKey(t[5])] : null }) : 'null') + ' SUP_NAMES=' + (SUP_NAMES ? Object.keys(SUP_NAMES).length + ' loaded' : 'null') + '</div>' : '') + '</div>';
 }
 // Task name for display only: "COM EZY/EJU(/EZS) 2ºB" -> "COM EZY" + a white pill with "2ºB"
 // a flight task whose name carries "DLY" (delayed): the flag moves next to the time, the flight number stays clean
