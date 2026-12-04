@@ -15088,8 +15088,7 @@ function mtTeamHtml(t, colr, rowKey){
            return it;
          })()) +
          (colr === '#0099ff' && isCommon ? '<div class="mt-desk-toggle" role="switch" aria-checked="' + mtShowDesks() + '"><span>MOSTRAR BALCÕES</span><span class="mt-sw' + (mtShowDesks() ? ' on' : '') + '"></span></div>' : '') +
-         // TEMPORARY: tracking down why the SUPERVISOR line is missing for Gonçalo specifically — remove once found
-         (String(mtStaffId()) === ADMIN_STAFF_ID ? '<div style="font-family:monospace; font-size:9px; opacity:.6; padding:4px 10px; word-break:break-all;">DBG supId=' + JSON.stringify(supId) + ' sup=' + JSON.stringify(sup) + ' GROUP=' + JSON.stringify(GROUP) + ' SUPC=' + (SUPC ? JSON.stringify({ date: SUPC.date, today: sfToday(), hasC: !!SUPC.c, depKey: sfDepKey(t[5]), idForKey: SUPC.c ? SUPC.c[sfDepKey(t[5])] : null }) : 'null') + ' SUP_NAMES=' + (SUP_NAMES ? Object.keys(SUP_NAMES).length + ' loaded' : 'null') + '</div>' : '') + '</div>';
+         '</div>';
 }
 // Task name for display only: "COM EZY/EJU(/EZS) 2ºB" -> "COM EZY" + a white pill with "2ºB"
 // a flight task whose name carries "DLY" (delayed): the flag moves next to the time, the flight number stays clean
