@@ -9531,12 +9531,15 @@ function renderMyRequests(){
       '<button type="button" class="recent-swap-delete" title="Cancelar pedido">✕</button></div>';
     row.querySelector('.recent-swap-delete').addEventListener('click', (ev) => {
       ev.stopPropagation();
-      showPasswordPrompt(async () => {
+      const doTheDelete = async () => {
         delete REQUESTS[e.key];
         await deleteRequestEntry(e.key);
         renderOpenRequests();
         renderMultiDayCalendar();
-      }, 'Delete2026');
+      };
+      // OS MEUS is already filtered to the logged-in person's own requests, so no password
+      // is needed to cancel one — just a deliberate confirmation, same as As Minhas Trocas
+      showConfirmDialog('Queres mesmo cancelar este pedido?', doTheDelete, false, 'Cancelar pedido', false, null, 'Voltar', false);
     });
     list.appendChild(row);
   });
@@ -9646,12 +9649,15 @@ function renderOpenRequests(){
       const deleteBtn = row.querySelector('.recent-swap-delete');
       if(deleteBtn) deleteBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        showPasswordPrompt(async () => {
+        const doTheDelete = async () => {
           delete REQUESTS[e.key];
           await deleteRequestEntry(e.key);
           renderOpenRequests();
           renderMultiDayCalendar(); // in case that day's PENDENTE cyan status is currently showing
-        }, 'Delete2026');
+        };
+        // this button only ever shows for the logged-in person's own request (isOwnRequest), so
+        // no password is needed to cancel it — just a deliberate confirmation, same as OS MEUS
+        showConfirmDialog('Queres mesmo cancelar este pedido?', doTheDelete, false, 'Cancelar pedido', false, null, 'Voltar', false);
       });
       list.appendChild(row);
       return;
@@ -9735,12 +9741,15 @@ function renderOpenRequests(){
       const deleteBtn = itemEl.querySelector('.recent-swap-delete');
       if(deleteBtn) deleteBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        showPasswordPrompt(async () => {
+        const doTheDelete = async () => {
           delete REQUESTS[key];
           await deleteRequestEntry(key);
           renderOpenRequests();
           renderMultiDayCalendar(); // in case that day's PENDENTE cyan status is currently showing
-        }, 'Delete2026');
+        };
+        // this button only ever shows for the logged-in person's own request (isOwnRequest), so
+        // no password is needed to cancel it — just a deliberate confirmation, same as OS MEUS
+        showConfirmDialog('Queres mesmo cancelar este pedido?', doTheDelete, false, 'Cancelar pedido', false, null, 'Voltar', false);
       });
     });
     list.appendChild(card);
