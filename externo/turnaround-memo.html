@@ -50,6 +50,11 @@ button { font: inherit; }
 .sec h2 span { color: var(--muted); font-family: var(--font-text); font-weight: 600; font-size: 13px; letter-spacing: 0; }
 .rule { background: var(--note-bg); color: var(--note-ink); border-radius: 10px; padding: 8px 12px; font-weight: 600; margin-bottom: 10px; }
 .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.b.unk { color: var(--muted); background: var(--no-bg); border-style: dotted; font-weight: 600; }
+.kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.kv div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+.kv dt { font-size: 12px; color: var(--muted); } .kv dd { margin: 0; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.kv dd.q { font-size: 14px; font-weight: 600; color: var(--muted); }
 .b { font-size: 15px; font-weight: 700; padding: 8px 12px; border-radius: 10px; border: 2px solid currentColor; white-space: nowrap; }
 .b.yes { color: var(--yes); background: var(--yes-bg); }
 .b.no { color: var(--no); background: var(--no-bg); border-style: dashed; font-weight: 600; }
@@ -58,6 +63,41 @@ button { font: inherit; }
 .t b { font-weight: 700; }
 .muted { color: var(--muted); margin: 0; }
 .small { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+.lh { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 6px 2px 0; }
+.pend { background: var(--note-bg); color: var(--note-ink); border-radius: 12px; padding: 8px 12px; margin: 0 0 12px; font-size: 13.5px; }
+.pend b { display: block; margin-bottom: 2px; } .pend ul { margin: 0; padding-left: 18px; }
+.minout { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--accent); font-weight: 700; }
+.minout big { font-family: var(--font-head); font-size: 26px; display: block; font-variant-numeric: tabular-nums; color: var(--accent); }
+.kv dd small { font-weight: 600; font-size: 14px; color: var(--accent); }
+/* ---- views switch + Turnaround Manager ---- */
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.vbtn { font-size: 15px; font-weight: 700; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 46px; }
+.vbtn[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.seg button { font-size: 15px; font-weight: 700; padding: 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; min-height: 46px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.cd { margin-top: 12px; border-radius: 14px; padding: 12px 14px; background: var(--accent); color: var(--accent-ink); }
+.cd .big { font-family: var(--font-head); font-size: clamp(30px, 9vw, 44px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cd.late { background: var(--late); color: #fff; }
+.cd small { display: block; opacity: .9; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chips span { font-size: 13px; font-weight: 700; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+.chips span.yes { color: var(--yes); border-color: var(--yes); background: var(--yes-bg); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; width: 100%; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; min-height: 54px; }
+.step .box { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--muted); display: grid; place-items: center; font-weight: 800; }
+.step .tt { font-weight: 700; } .step .sub { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.step .at { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; font-size: 14px; }
+.step .at small { display: block; font-weight: 600; font-size: 12px; color: var(--muted); }
+.step.done { opacity: .6; } .step.done .box { background: var(--yes); border-color: var(--yes); color: #fff; } .step.done .tt { text-decoration: line-through; }
+.step.over { border: 2px solid var(--late); background: var(--late-bg); } .step.over .at { color: var(--late); }
+.step.soon { border: 2px solid var(--note-ink); }
+.tmbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0 8px; }
+.tmbar .muted { font-size: 13px; }
+.nowrow { display: flex; gap: 6px; } .nowrow input { flex: 1; min-width: 0; }
+.nowb { font-weight: 700; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); padding: 0 12px; min-height: 46px; cursor: pointer; }
+.ldmlink { display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 6px; }
+.newf { border: 2px solid var(--late); color: var(--late); background: var(--surface); border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; min-height: 44px; }
 .foot { margin-top: 18px; color: var(--muted); font-size: 12.5px; display: grid; gap: 4px; }
 /* atraso */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
@@ -98,6 +138,11 @@ button { font: inherit; }
 <div class="wrap">
   <h1>Turnaround Memo</h1>
   <p class="sub">Faro · consulta rápida ao lado do Avtura</p>
+  <div class="views" role="tablist" aria-label="Partes">
+    <button class="vbtn" role="tab" id="v-memo" aria-selected="true" type="button">Memo</button>
+    <button class="vbtn" role="tab" id="v-tm" aria-selected="false" type="button">Turnaround Manager</button>
+  </div>
+  <div id="view-memo">
 
   <div class="bar" id="bar">
     <label for="q">Que companhia?</label>
@@ -110,11 +155,18 @@ button { font: inherit; }
 
   <div id="detail" hidden>
     <div class="air" id="air"></div>
+    <div class="pend" id="pend" hidden></div>
 
     <section class="sec">
       <h2>Serviços</h2>
       <div class="rule">⚠ Efetuar sempre H2O (água) antes do WC (despejo)</div>
       <div class="badges" id="svc"></div>
+    </section>
+
+    <section class="sec">
+      <h2>Tempos Pax</h2>
+      <label class="fld" style="margin-bottom:10px"><span>STD (hora de partida) · opcional, mostra as horas certas</span><input id="std" type="time"></label>
+      <div id="ck"></div>
     </section>
 
     <section class="sec">
@@ -140,34 +192,95 @@ button { font: inherit; }
         <label class="fld"><span>Hora que calçou</span><input id="d-in" type="time"></label>
         <label class="fld"><span>Hora que saiu</span><input id="d-out" type="time"></label>
       </div>
+      <div class="minout" id="d-min" hidden></div>
       <div class="res" id="d-res" role="status"></div>
       <p class="small">Atraso = tempo no solo menos o tempo mínimo de rotação da folha. Se a saída for depois da meia-noite, conta como dia seguinte.</p>
     </section>
   </div>
 
+  </div>
+
+  <div id="view-tm" hidden>
+    <section class="sec">
+      <h2>Voo</h2>
+      <div class="grid">
+        <label class="fld wide"><span>Companhia</span><select id="t-air"></select></label>
+        <label class="fld"><span>Tipo de avião</span><select id="t-type"></select></label>
+        <label class="fld"><span>STD (partida)</span><input id="t-std" type="time"></label>
+        <div class="fld"><span>Hora que calçou</span><div class="nowrow"><input id="t-in" type="time" aria-label="Hora que calçou"><button type="button" class="nowb" id="t-now">Agora</button></div></div>
+      </div>
+      <div class="fld" style="margin-top:10px"><span>Stand</span>
+        <div class="seg" role="group" aria-label="Stand"><button type="button" data-st="remoto" aria-pressed="true">Remoto</button><button type="button" data-st="manga" aria-pressed="false">Manga (airbridge)</button></div>
+      </div>
+      <div class="fld" id="t-wave-f" style="margin-top:10px" hidden><span>Voo</span>
+        <div class="seg" role="group" aria-label="Voo"><button type="button" data-wv="normal" aria-pressed="true">Rotação normal</button><button type="button" data-wv="first" aria-pressed="false">First wave</button></div>
+      </div>
+      <div class="cd" id="t-cd" hidden></div>
+      <div class="chips" id="t-chips"></div>
+    </section>
+    <div class="tmbar"><span class="muted" id="t-count"></span><button class="newf" id="t-new" type="button">Novo voo</button></div>
+    <ol class="steps" id="t-steps"></ol>
+    <p class="small">Toca num passo para o marcar como feito (fica a hora do telemóvel). As horas vêm do Memo (antes do STD); a vermelho o que já devia estar feito. O voo fica guardado neste telemóvel até carregares em "Novo voo".</p>
+  </div>
+
   <div class="foot">
-    <span>Fontes: "Serviços contratados – update 17 Fev 2026"; folha de tempos mínimos de 17/nov/23 (✎ = escrito à mão); "Colocação de cones" e "Aplicar o modelo Portway".</span>
+    <span><b>Atualizado a 6/12/2026.</b></span>
+    <span>Fontes: "Serviços contratados – update 17 Fev 2026"; folha de tempos mínimos de 17/nov/23 (✎ = escrito à mão); "Colocação de cones" e "Aplicar o modelo Portway"; folha de check-in (abertura/fecho do check-in e gate closure) e lista WIWO.</span>
     <span>Transcrito de fotografias: confirmar com a folha original em caso de dúvida. Não substitui os procedimentos aprovados do aeroporto ou da companhia.</span>
   </div>
 </div>
 <script>
-const DATA = [{"iata":"5K","icao":"HFY","name":"Hifly","wc":true,"water":true,"rot":[]},{"iata":"5O","icao":"FPO","name":"Europe Airpost","wc":true,"water":true,"rot":[]},{"iata":"6B","icao":"BLX","name":"TUIfly Nordic","wc":false,"water":false,"rot":[]},{"iata":"6O","icao":"OBS","name":"Orbest","wc":true,"water":true,"rot":[]},{"iata":"6V","icao":"AXY","name":"Axis Airways","wc":true,"water":false,"rot":[]},{"iata":"6Y","icao":"ART","name":"Smart Lynx","wc":true,"water":true,"rot":[]},{"iata":"AG","icao":"ABR","name":"Air Contractors","wc":false,"water":false,"rot":[]},{"iata":"AY","icao":"FIN","name":"Finnair","wc":true,"water":true,"rot":[]},{"iata":"BT","icao":"BTI","name":"Air Baltic","wc":false,"water":false,"rot":[]},{"iata":"BY","icao":"TOM","name":"Thomsonfly Limited","wc":false,"water":false,"rot":[{"type":"738","min":50,"hand":false},{"type":"7M8","label":"7M8 (737 MAX 8)","min":50,"hand":false}]},{"iata":"CD","icao":"CND","name":"Corendon","wc":true,"water":false,"rot":[]},{"iata":"D8","icao":"IBK","name":"Norwegian Int.","wc":false,"water":false,"rot":[]},{"iata":"DS","icao":"EZS","name":"easyJet Switzerland","wc":false,"water":false,"rot":[]},{"iata":"DY","icao":"NOZ","name":"Norwegian Air Shuttle, S.A.","wc":false,"water":false,"rot":[{"type":"733","min":50,"hand":false},{"type":"734","min":45,"hand":false},{"type":"738","min":45,"hand":false},{"type":"73C","min":50,"hand":false},{"type":"73G","min":45,"hand":false},{"type":"73H","min":60,"hand":false}]},{"iata":"E4","icao":"ENT","name":"Enter Air","wc":true,"water":true,"rot":[{"type":"320","min":50,"hand":false},{"type":"734","min":45,"hand":false},{"type":"757","min":60,"hand":false},{"type":"73G","min":45,"hand":false}]},{"iata":"EW","icao":"EWG","name":"Eurowings","wc":false,"water":false,"rot":[{"type":"319","min":30,"hand":true},{"type":"320","min":35,"hand":false},{"type":"321","min":45,"hand":false},{"type":"738","min":35,"hand":true}]},{"iata":"FI","icao":"ICE","name":"Icelandair","wc":true,"water":true,"rot":[]},{"iata":"GW","icao":"GJT","name":"Get Jet","wc":true,"water":true,"rot":[]},{"iata":"HV","icao":"TRA","name":"Transavia","wc":false,"water":false,"rot":[]},{"iata":"JO","icao":"JTG","name":"Jet Time","wc":true,"water":false,"rot":[]},{"iata":"JP","icao":"ADR","name":"Adria Airways","wc":false,"water":false,"rot":[]},{"iata":"LG","icao":"LGL","name":"Luxair","wc":true,"water":true,"rot":[{"type":"73W","min":45,"hand":false},{"type":"73H","min":50,"hand":false}]},{"iata":"LH","icao":"DLH","name":"Lufthansa","wc":true,"water":true,"rot":[]},{"iata":"LS","icao":"EXS","name":"Jet2.com","wc":false,"water":false,"rot":[{"type":"321","min":50,"hand":false},{"type":"330","min":80,"hand":false},{"type":"733","min":40,"hand":false},{"type":"738","min":45,"hand":false},{"type":"752","min":50,"hand":false},{"type":"753","min":50,"hand":false},{"type":"73C","min":40,"hand":false},{"type":"73G","min":45,"hand":false},{"type":"73H","min":45,"hand":false},{"type":"75W","min":50,"hand":false}]},{"iata":"LX","icao":"SWR","name":"Swiss International Airlines","wc":true,"water":true,"rot":[]},{"iata":"OK","icao":"CSA","name":"Czech Airlines","wc":true,"water":true,"rot":[]},{"iata":"OR","icao":"TFL","name":"Arkefly (TUI Airlines Nederland B.V.)","wc":false,"water":false,"rot":[]},{"iata":"P6","icao":"PVG","name":"Priviledge Style","wc":true,"water":true,"rot":[]},{"iata":"PQ","icao":"SQP","name":"Sky Up","wc":true,"water":true,"rot":[]},{"iata":"SK","icao":"SAS","name":"SAS Scandinavian Airlines System","wc":true,"water":false,"rot":[{"type":"321","min":50,"hand":false},{"type":"734","min":50,"hand":false},{"type":"73G","min":50,"hand":false},{"type":"73H","min":50,"hand":false}]},{"iata":"SN","icao":"BEL","name":"SN Brussels Airlines","wc":false,"water":false,"rot":[{"type":"319","min":35,"hand":false},{"type":"320","min":40,"hand":false},{"type":"332","min":75,"hand":false},{"type":"333","min":75,"hand":false},{"type":"733","min":35,"hand":false},{"type":"734","min":30,"hand":false},{"type":"73C","min":30,"hand":false},{"type":"73D","min":30,"hand":false}]},{"iata":"TB","icao":"JAF","name":"Jetairfly / TUI Airline Belgium","wc":false,"water":false,"rot":[]},{"iata":"TO","icao":"TVF","name":"Transavia France","wc":false,"water":false,"rot":[]},{"iata":"TS","icao":"TSC","name":"Air Transat","wc":true,"water":true,"rot":[{"type":"313","min":75,"hand":false},{"type":"332","min":90,"hand":false}]},{"iata":"U2","icao":"EZY","name":"easyJet Airline Company, Lda","wc":false,"water":false,"rot":[]},{"iata":"V7","icao":"VOE","name":"Volotea","wc":false,"water":false,"rot":[]},{"iata":"W6","icao":"WIZZ","name":"Wizzair","wc":false,"water":false,"rot":[{"type":"320","min":30,"hand":false},{"type":"321","min":35,"hand":false}]},{"iata":"WK","icao":"EDW","name":"Edelweiss","wc":false,"water":false,"rot":[]},{"iata":"X3","icao":"HLX","name":"TUI","wc":false,"water":false,"rot":[]},{"iata":"XH","icao":"EVJ","name":"Everjets","wc":true,"water":true,"rot":[]},{"iata":"XL","icao":"GXL","name":"XL Airways Germany","wc":true,"water":true,"rot":[]},{"iata":"YW","icao":"ANE","name":"Air Nostrum","wc":true,"water":true,"rot":[]},{"iata":"ZQ","icao":"GER","name":"German Airways","wc":false,"water":false,"rot":[]}];
+const DATA = [{"iata":"5K","icao":"HFY","name":"Hi Fly","wc":true,"water":true,"rot":[]},{"iata":"5O","icao":"FPO","name":"Air Europe Postal","wc":true,"water":true,"rot":[]},{"iata":"6B","icao":"BLX","name":"TUI fly Nordic","wc":false,"water":false,"rot":[]},{"iata":"6O","icao":"OBS","name":"Iberojet (ex-Orbest)","wc":true,"water":true,"rot":[]},{"iata":"AY","icao":"FIN","name":"Finnair","wc":true,"water":true,"rot":[]},{"iata":"BT","icao":"BTI","name":"airBaltic","wc":false,"water":false,"rot":[]},{"iata":"BY","icao":"TOM","name":"TUI Airways","wc":false,"water":false,"rot":[{"type":"738","min":50,"hand":false},{"type":"7M8","label":"7M8 (737 MAX 8)","min":50,"hand":false}]},{"iata":"CD","icao":"CND","name":"Corendon","wc":true,"water":false,"rot":[]},{"iata":"DY","icao":"IBK · NAX","name":"Norwegian (DY · D8)","alias":["D8","NOZ","IBK","NAX"],"wc":false,"water":false,"rot":[{"type":"733","min":50,"hand":false},{"type":"734","min":45,"hand":false},{"type":"738","min":45,"hand":false},{"type":"73C","min":50,"hand":false},{"type":"73G","min":45,"hand":false},{"type":"73H","min":60,"hand":false}]},{"iata":"E4","icao":"ENT","name":"Enter Air","wc":true,"water":true,"rot":[{"type":"320","min":50,"hand":false},{"type":"734","min":45,"hand":false},{"type":"757","min":60,"hand":false},{"type":"73G","min":45,"hand":false}]},{"iata":"EW","icao":"EWG","name":"Eurowings","wc":false,"water":false,"rot":[{"type":"319","min":30,"hand":true},{"type":"320","min":35,"hand":false},{"type":"321","min":45,"hand":false},{"type":"738","min":35,"hand":true}]},{"iata":"FI","icao":"ICE","name":"Icelandair","wc":true,"water":true,"rot":[]},{"iata":"GW","icao":"GJT","name":"Get Jet","wc":true,"water":true,"rot":[]},{"iata":"HV","icao":"TRA · TVF","name":"Transavia (HV · TO)","alias":["TO","TVF"],"wc":false,"water":false,"rot":[]},{"iata":"LG","icao":"LGL","name":"Luxair","wc":true,"water":true,"rot":[{"type":"73W","min":45,"hand":false},{"type":"73H","min":50,"hand":false}]},{"iata":"LH","icao":"DLH","name":"Lufthansa","wc":true,"water":true,"rot":[]},{"iata":"LS","icao":"EXS","name":"Jet2.com","wc":false,"water":false,"rot":[{"type":"321","min":50,"hand":false},{"type":"330","min":80,"hand":false},{"type":"733","min":40,"hand":false},{"type":"738","min":45,"hand":false},{"type":"752","min":50,"hand":false},{"type":"753","min":50,"hand":false},{"type":"73C","min":40,"hand":false},{"type":"73G","min":45,"hand":false},{"type":"73H","min":45,"hand":false},{"type":"75W","min":50,"hand":false}]},{"iata":"LX","icao":"SWR","name":"Swiss","wc":true,"water":true,"rot":[]},{"iata":"OK","icao":"CSA","name":"Czech Airlines (voos Smartwings)","alias":["QS","TVS","Smartwings"],"wc":true,"water":true,"rot":[]},{"iata":"OR","icao":"TFL","name":"TUI fly Netherlands","wc":false,"water":false,"rot":[]},{"iata":"P6","icao":"PVG","name":"Privilege Style","wc":true,"water":true,"rot":[]},{"iata":"PQ","icao":"SQP","name":"SkyUp","wc":true,"water":true,"rot":[]},{"iata":"SK","icao":"SAS","name":"SAS Scandinavian Airlines","wc":true,"water":false,"rot":[{"type":"321","min":50,"hand":false},{"type":"734","min":50,"hand":false},{"type":"73G","min":50,"hand":false},{"type":"73H","min":50,"hand":false}]},{"iata":"SN","icao":"BRU","name":"Brussels Airlines","wc":false,"water":false,"rot":[{"type":"319","min":35,"hand":false},{"type":"320","min":40,"hand":false},{"type":"332","min":75,"hand":false},{"type":"333","min":75,"hand":false},{"type":"733","min":35,"hand":false},{"type":"734","min":30,"hand":false},{"type":"73C","min":30,"hand":false},{"type":"73D","min":30,"hand":false}]},{"iata":"TB","icao":"JAF","name":"TUI fly Belgium","wc":false,"water":false,"rot":[]},{"iata":"TS","icao":"TSC","name":"Air Transat","wc":true,"water":true,"rot":[{"type":"313","min":75,"hand":false},{"type":"321","min":65,"hand":false},{"type":"332","min":90,"hand":false},{"type":"333","min":80,"hand":false}]},{"iata":"U2","icao":"EZY · EJU · EZS","name":"easyJet (U2 · EC · DS)","alias":["EC","DS","EJU","EZS"],"wc":false,"water":false,"rot":[{"type":"319","min":35,"hand":false},{"type":"320","min":35,"hand":false},{"type":"321","min":45,"hand":false}]},{"iata":"V7","icao":"VOE","name":"Volotea","wc":false,"water":false,"rot":[{"type":"ALL","label":"Todos os tipos","min":25,"hand":false}]},{"iata":"W6","icao":"WZZ","name":"Wizz Air","wc":false,"water":false,"rot":[{"type":"320","min":30,"hand":false},{"type":"321","min":35,"hand":false}]},{"iata":"WK","icao":"EDW","name":"Edelweiss","wc":false,"water":false,"rot":[]},{"iata":"X3","icao":"HLX","name":"TUI fly Deutschland","wc":false,"water":false,"rot":[]},{"iata":"YW","icao":"ANE","name":"Air Nostrum","wc":true,"water":true,"rot":[]},{"iata":"ZQ","icao":"GER","name":"German Airways","wc":false,"water":false,"rot":[]}];
+// Folha de check-in: [ICAO na folha, abertura, fecho, sistema, gate closure remoto, gate closure manga]; null = cortado na foto
+const CKIN = {
+  HV: ['TRA', '02H10', '00H40', 'GONOW', '00H20', '00H15'],
+  BY: ['TOM', '02H30', '00H45', 'GONOW', '00H15', '00H10'], X3: ['TUI', '02H30', '00H45', 'GONOW', '00H15', '00H10'],
+  TB: ['JAF', '02H30', '00H45', 'GONOW', '00H15', '00H10'], OR: ['TFL', '02H30', '00H45', 'GONOW', '00H15', '00H10'],
+  '6B': ['BLX', '02H30', '00H45', 'GONOW', '00H15', '00H10'], EW: ['EWG', '02H00', '00H40', 'GONOW', '00H15', '00H15'],
+  V7: ['VOE', '02H00', '00H40', 'GONOW', '00H20', '00H20'], W6: ['WZZ', '02H00', '00H40', 'GONOW', '00H20', '00H15'],
+  BT: ['BTI', '02H00', '00H40', 'ALTEA', '00H15', '00H10'],
+  TS: ['TSC', '04H00', '01H00', 'ALTEA', '00H15', '00H10'],
+  DY: ['IBK', '02H00', '00H45', 'ALTEA', '00H15', '00H15'], SK: ['SAS', '02H30', '00H45', 'ALTEA', '00H15', '00H10'],
+  LG: ['LGL', '02H00', '00H45', 'ALTEA', '00H10', '00H10'], SN: ['BRU', '02H00', '00H40', 'ALTEA', '00H15', '00H10'],
+  AY: ['FIN', '02H30', '00H45', 'ALTEA', '00H10', '00H10'], OK: ['CSA', '02H00', '00H30', 'ALTEA', '00H20', '00H15'],
+  U2: ['EZY', '02H40', '01H00', 'ERES', '00H25', '00H20'],
+  FI: ['ICE', '02H30', '00H30', 'IPORT', '00H15', '00H15'], E4: ['ENT', '02H00', '00H45', 'IPORT', '00H20', '00H20'],
+  '5O': ['FPO', '02H00', '00H30', 'IPORT', '00H15', '00H15'],
+};
+// valores escritos à mão na folha de check-in
+// Jet2: o check-in não é feito por nós (indicado pela equipa)
+const PAX_CUSTOM = { LS: { items: [['Previsão de pax e malas', '01H00'], ['Check-in fecha (cá, com os PRM)', '00H40'], ['Porta fecha', '00H20']],
+  note: 'O check-in da Jet2 não é feito por nós; o fecho aos −40 min é feito cá, com os PRM.' } };
+const QS = 'Porta na manga confirmada no Quick Summary do TrocaMisto';
+const CKIN_HAND = { LG: { note: QS }, SN: { note: QS }, U2: { note: QS }, E4: { note: QS }, AY: { f: 1, note: QS }, FI: { o: 1, note: 'Abertura do check-in corrigida à mão na folha (03H30 para 02H30); ' + QS.charAt(0).toLowerCase() + QS.slice(1) }, OK: { note: QS }, '5O': { note: QS } };
+// Folha WIWO (walk in / walk out). "EASY JET" na folha = U2 (inclui EC e DS).
+const WIWO = new Set(['U2', 'EW', 'DY', 'HV', 'V7', 'W6', 'FI', 'SK', 'AY', 'TS']);
+// Fonia à chegada (indicado pela equipa): grupo Lufthansa (LH, LX, WK, EW), Brussels (SN) e Air Transat (TS)
+const FONIA = new Set(['LH', 'LX', 'WK', 'EW', 'SN', 'TS']);
+// Transavia: não reduz; tempo de rotação no Avtura; close doors aos −3 do STD (indicado pela equipa)
+const ROT_TEXT = { HV: 'Não reduz. O tempo de rotação é o que está no Avtura.' };
+// easyJet: close doors aos −4 (rotação normal) e −8 (first wave) do STD (indicado pela equipa)
+const WAVE_DOORS = { U2: { normal: '00H04', first: '00H08' } };
+const EXTRA_PAX = { HV: [['Close doors', '00H03']], U2: [['Close doors · rotação normal', '00H04'], ['Close doors · first wave', '00H08']] };
+const FONIA_NOTE = { TS: 'Perguntar o remaining fuel' };
 const MIN_NOTES = {
-  TS: 'Não incluídos por a letra não ser legível: TS 333 e TS 321.',
+  TS: '321 (65 min) e 333 (80 min) indicados à parte: na folha estavam ilegíveis.',
   W6: 'Não incluída a 3.ª coluna da folha (letra não legível).',
   '6B': 'A tabela da TUI na folha ainda não foi importada: por rever.', BY: '738 e 737 MAX 8 acrescentados à parte (50 min). O resto da tabela da TUI ainda está por rever.',
   OR: 'A tabela da TUI na folha ainda não foi importada: por rever.', TB: 'A tabela da TUI na folha ainda não foi importada: por rever.',
   X3: 'A tabela da TUI na folha ainda não foi importada: por rever.',
+  V7: 'Indicado à parte: 25 min, sem distinção de tipo de avião (não vem da folha de 17/nov/23).',
+  U2: 'Tempos indicados à parte para a easyJet (U2, EC e DS); não vêm da folha de 17/nov/23.',
 };
 const state = { q: '', sel: '' };
-const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s.\-]/g, '');
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const $ = (id) => document.getElementById(id);
 const airline = () => DATA.find((a) => a.iata === state.sel) || null;
 function matchQ(a) {
   if (!state.q) return true;
   const q = norm(state.q);
-  return norm(a.iata).startsWith(q) || norm(a.icao).startsWith(q) || norm(a.name).includes(q);
+  return norm(a.iata).startsWith(q) || norm(a.icao).startsWith(q) || (CKIN[a.iata] && norm(CKIN[a.iata][0]).startsWith(q)) || (a.alias || []).some((x) => norm(x).startsWith(q)) || norm(a.name).includes(q);
 }
 function nameBlock(a) { const n = el('div', 'name', a.name); n.appendChild(el('small', null, a.icao)); return n; }
 
@@ -179,23 +292,51 @@ function renderPicker() {
   $('detail').hidden = !!showList;
   if (!showList) return;
   const list = $('list'); list.textContent = '';
-  const items = DATA.filter(matchQ);
+  const q = norm(state.q);
+  const codeHit = (a) => q && [a.iata, ...(a.alias || [])].some((x) => norm(x).startsWith(q));
+  const items = DATA.filter(matchQ).sort((x, y) => codeHit(y) - codeHit(x)); // code matches first
   $('count').textContent = items.length + ' de ' + DATA.length + ' companhias · toca para abrir';
   if (!items.length) list.appendChild(el('div', 'empty', 'Nenhuma companhia encontrada.'));
-  items.forEach((a) => {
+  const pick = (a) => {
     const b = el('button', 'pick'); b.type = 'button';
     b.appendChild(el('span', 'code', a.iata)); b.appendChild(nameBlock(a));
     b.addEventListener('click', () => choose(a.iata));
     list.appendChild(b);
-  });
+  };
+  const rec = q ? [] : getRecent();
+  if (rec.length) {
+    list.appendChild(el('div', 'lh', 'Recentes'));
+    rec.forEach((c) => pick(DATA.find((a) => a.iata === c)));
+    list.appendChild(el('div', 'lh', 'Todas as companhias'));
+  }
+  items.forEach(pick);
 }
 function choose(iata) {
-  state.sel = iata; state.q = ''; $('q').value = ''; $('q').blur();
+  state.sel = iata; state.q = ''; $('q').value = ''; $('q').blur(); addRecent(iata);
+  $('std').value = ''; $('d-in').value = ''; $('d-out').value = '';
   const gg = gearFor(iata);
   G.air = iata; G.all = false; G.wing = false; G.step = gg ? Math.max(0, CHOCK_MODELS[gg[2]].steps.length - 1) : 0;
   renderDetail(); renderPicker(); window.scrollTo(0, 0);
 }
 
+const clock = (m) => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const mins = (s) => { const [h, m] = s.split('H').map(Number); return h * 60 + m; };
+// recent airlines, kept per phone/browser (light convenience only)
+const RKEY = 'turnaround-memo-recent';
+function getRecent() { try { const r = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(r) ? r.filter((c) => DATA.some((a) => a.iata === c)) : []; } catch (e) { return []; } }
+function addRecent(iata) { try { localStorage.setItem(RKEY, JSON.stringify([iata, ...getRecent().filter((c) => c !== iata)].slice(0, 4))); } catch (e) { /* storage unavailable */ } }
+// what is still to confirm for an airline
+function pending(a) {
+  const out = [];
+  if (!a.rot.length && !ROT_TEXT[a.iata]) out.push('Sem tempo mínimo de rotação');
+  const hand = a.rot.filter((x) => x.hand).map((x) => x.label || x.type);
+  if (hand.length) out.push('Tempo mínimo escrito à mão na folha: ' + hand.join(', '));
+  if (MIN_NOTES[a.iata] && /legível|por rever/.test(MIN_NOTES[a.iata])) out.push(MIN_NOTES[a.iata]);
+  const g = gearFor(a.iata);
+  if (g && g[3] === 'NONE') out.push('Esquema de cones e calços próprio, ainda não configurado');
+  return out;
+}
+const hm = (s) => { const [h, m] = s.split('H').map(Number); return h ? h + 'h' + String(m).padStart(2, '0') : m + ' min'; };
 // ---- airline page
 function renderDetail() {
   const a = airline(); if (!a) return;
@@ -204,16 +345,52 @@ function renderDetail() {
   const chg = el('button', 'chg', 'Mudar'); chg.type = 'button';
   chg.addEventListener('click', () => { state.sel = ''; renderPicker(); $('q').focus(); });
   air.appendChild(chg);
+  const pd = $('pend'), pl = pending(a); pd.textContent = ''; pd.hidden = !pl.length;
+  if (pl.length) { pd.appendChild(el('b', null, '⚠ Por confirmar')); const ul = el('ul'); pl.forEach((t) => ul.appendChild(el('li', null, t))); pd.appendChild(ul); }
 
   const svc = $('svc'); svc.textContent = '';
-  [['Água', a.water], ['Despejo (WC)', a.wc]].forEach(([label, on]) => svc.appendChild(el('span', 'b ' + (on ? 'yes' : 'no'), (on ? '✔ ' : '✖ ') + label + (on ? ' contratado' : ' não contratado'))));
+  [['Água', a.water], ['Despejo (WC)', a.wc]].forEach(([label, on]) => svc.appendChild(on == null
+    ? el('span', 'b unk', '? ' + label + ': não está na folha')
+    : el('span', 'b ' + (on ? 'yes' : 'no'), (on ? '✔ ' : '✖ ') + label + (on ? ' contratado' : ' não contratado'))));
+  const w = WIWO.has(a.iata);
+  svc.appendChild(el('span', 'b ' + (w ? 'yes' : 'no'), w ? '✔ Desembarque WIWO (walk in / walk out)' : '✖ Desembarque WIWO: não'));
+  svc.lastChild.style.whiteSpace = 'normal';
+  const fo = FONIA.has(a.iata);
+  svc.appendChild(el('span', 'b ' + (fo ? 'yes' : 'no'), fo ? '✔ Fonia à chegada' : '✖ Fonia à chegada: não'));
+  if (fo && FONIA_NOTE[a.iata]) { const nb = el('span', 'b unk', '↳ ' + FONIA_NOTE[a.iata]); nb.style.whiteSpace = 'normal'; svc.appendChild(nb); }
 
+  renderPax(); renderRest();
+}
+function renderPax() {
+  const a = airline(); if (!a) return;
+  const ck = $('ck'); ck.textContent = '';
+  const std = parseHM($('std').value);
+  const val = (v, h) => { const dd = el('dd', null, hm(v) + (h ? ' ✎' : '')); if (std != null) dd.appendChild(el('small', null, ' · ' + clock(std - mins(v)))); return dd; };
+  const c = CKIN[a.iata], hand = CKIN_HAND[a.iata] || {};
+  $('std').closest('label').hidden = !(c || PAX_CUSTOM[a.iata]);
+  if (c) {
+    const kv = el('dl', 'kv');
+    const item = (k, v, h) => { const d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(v == null ? el('dd', 'q', 'Por confirmar') : val(v, h)); kv.appendChild(d); };
+    item('Check-in abre', c[1], hand.o); item('Check-in fecha', c[2], hand.f);
+    item('Porta fecha · remoto', c[4]); item('Porta fecha · manga (airbridge)', c[5]);
+    (EXTRA_PAX[a.iata] || []).forEach(([k, v]) => item(k, v));
+    ck.appendChild(kv);
+    ck.appendChild(el('p', 'small', 'Tempos antes da hora de partida.' + (c[5] == null ? ' Manga cortada na fotografia da folha.' : '') + (hand.note ? ' ' + hand.note + '.' : '')));
+  } else if (PAX_CUSTOM[a.iata]) {
+    const pc = PAX_CUSTOM[a.iata], kv = el('dl', 'kv');
+    pc.items.forEach(([k, v]) => { const d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(val(v)); kv.appendChild(d); });
+    ck.appendChild(kv);
+    ck.appendChild(el('p', 'small', 'Tempos antes da hora de partida (STD). ' + pc.note));
+  } else ck.appendChild(el('p', 'muted', 'Check-in e porta: não está na folha.'));
+}
+function renderRest() {
+  const a = airline(); if (!a) return;
   const mn = $('min'); mn.textContent = '';
   if (a.rot.length) {
     const t = el('div', 'rot');
     a.rot.forEach((x) => { const c = el('span', 't'); c.appendChild(document.createTextNode((x.label || x.type) + ' · ')); c.appendChild(el('b', null, x.min + ' min')); if (x.hand) c.appendChild(document.createTextNode(' ✎')); t.appendChild(c); });
     mn.appendChild(t);
-  } else mn.appendChild(el('p', 'muted', 'Sem tempo mínimo na folha para esta companhia.'));
+  } else mn.appendChild(ROT_TEXT[a.iata] ? el('p', null, ROT_TEXT[a.iata]) : el('p', 'muted', 'Sem tempo mínimo na folha para esta companhia.'));
   if (MIN_NOTES[a.iata]) mn.appendChild(el('p', 'small', MIN_NOTES[a.iata]));
 
   const ty = $('d-type'); ty.textContent = '';
@@ -234,20 +411,23 @@ function delayView() {
   const g = groundMinutes($('d-in').value, $('d-out').value);
   const r = $('d-res'); r.textContent = '';
   const tag = (txt) => r.appendChild(el('div', 'tag', txt));
-  if (g === null) { r.className = 'res'; tag(a.rot.length ? 'Escolhe o tipo de avião e preenche a hora que calçou e a que saiu.' : 'Preenche a hora que calçou e a hora que saiu.'); return; }
+  const inM = parseHM($('d-in').value), mm = a.rot.find((x) => x.type === type) || null, dm = $('d-min');
+  dm.hidden = !(inM != null && mm); dm.textContent = '';
+  if (!dm.hidden) { dm.appendChild(document.createTextNode('Pode sair a partir das')); dm.appendChild(el('big', null, clock(inM + mm.min))); dm.appendChild(el('small', null, 'calçou ' + clock(inM) + ' + ' + mm.min + ' min (' + a.iata + ' ' + (mm.label || mm.type) + ')')); }
+  if (g === null) { r.className = 'res'; tag(a.rot.length && !mm ? 'Escolhe o tipo de avião e preenche a hora que calçou e a que saiu.' : inM != null ? 'Preenche a hora que saiu para ver se houve atraso.' : 'Preenche a hora que calçou e a hora que saiu.'); return; }
   const m = a.rot.find((x) => x.type === type) || null;
   const facts = el('dl', 'facts');
   const fact = (k, v) => { const d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(el('dd', null, v)); facts.appendChild(d); };
   fact('Tempo no solo', fmt(g));
   if (!m) {
     r.className = 'res warn';
-    tag(a.rot.length ? '? ESCOLHE O TIPO DE AVIÃO' : '? SEM TEMPO MÍNIMO NA FOLHA');
+    tag(a.rot.length ? '? ESCOLHE O TIPO DE AVIÃO' : ROT_TEXT[a.iata] ? '? VER NO AVTURA' : '? SEM TEMPO MÍNIMO NA FOLHA');
     r.appendChild(el('div', 'big', fmt(g)));
-    r.appendChild(el('div', null, a.rot.length ? 'Sem o tipo de avião não há com que comparar.' : 'Não há tempo mínimo na folha para ' + a.iata + ': por confirmar.'));
+    r.appendChild(el('div', null, a.rot.length ? 'Sem o tipo de avião não há com que comparar.' : ROT_TEXT[a.iata] || ('Não há tempo mínimo na folha para ' + a.iata + ': por confirmar.')));
     r.appendChild(facts); return;
   }
   const diff = g - m.min;
-  fact('Mínimo ' + a.iata + ' ' + m.type, m.min + ' min' + (m.hand ? ' ✎' : ''));
+  fact('Mínimo ' + a.iata + ' ' + (m.label || m.type), m.min + ' min' + (m.hand ? ' ✎' : ''));
   if (diff > 0) {
     r.className = 'res late'; tag('✖ ATRASO FACE AO MÍNIMO'); r.appendChild(el('div', 'big', '+' + fmt(diff)));
   } else if (diff === 0) {
@@ -297,9 +477,9 @@ const CHOCK_MODELS = {
 };
 // [IATA, name, chock model, cone scheme, note]
 const GEAR = [
-  ['U2', 'easyJet', 'M1', 'GEN'], ['LS', 'Jet2.com', 'M1', 'JET2'], ['HV', 'Transavia', 'M1', 'GEN'], ['EW', 'Eurowings', 'SIX', 'GEN', '"6 calços" (escrito à mão na folha), confirmado por um colega.'],
-  ['DY', 'Norwegian', 'M1', 'GEN'], ['SK', 'SAS', 'M1', 'GEN'], ['AY', 'Finnair', 'M1', 'GEN'], ['W6', 'Wizz Air', 'M1', 'GEN'],
-  ['BY', 'TUI (BY)', 'M1', 'GEN'], ['TB', 'TUI (TB)', 'M1', 'GEN'], ['6B', 'TUI (6B)', 'M1', 'GEN'], ['E4', 'Enter Air', 'M1', 'GEN'], ['JO', 'Jettime', 'M1', 'GEN'], ['V7', 'Volotea', 'M1', 'GEN'],
+  ['U2', 'easyJet', 'M1', 'GEN'], ['LS', 'Jet2.com', 'M1', 'JET2'], ['HV', 'Transavia (HV · TO)', 'M1', 'GEN'], ['EW', 'Eurowings', 'SIX', 'GEN', '"6 calços" (escrito à mão na folha), confirmado por um colega.'],
+  ['DY', 'Norwegian (DY · D8)', 'M1', 'GEN'], ['SK', 'SAS', 'M1', 'GEN'], ['AY', 'Finnair', 'M1', 'GEN'], ['W6', 'Wizz Air', 'M1', 'GEN'],
+  ['BY', 'TUI (BY)', 'M1', 'GEN'], ['TB', 'TUI (TB)', 'M1', 'GEN'], ['6B', 'TUI (6B)', 'M1', 'GEN'], ['E4', 'Enter Air', 'M1', 'GEN'], ['V7', 'Volotea', 'M1', 'GEN'],
   ['LH', 'Lufthansa', 'SIX', 'GEN', '6 calços, segundo um colega (na folha estava no Modelo 2).'], ['WK', 'Edelweiss', 'M2', 'GEN'], ['LX', 'Swiss', 'M2', 'GEN'], ['SN', 'Brussels Airlines', 'M2', 'GEN'], ['X3', 'TUI (X3)', 'M2', 'GEN'],
   ['FI', 'Icelandair', 'M2', 'GEN', 'Na folha de calços o Icelandair está riscado no Modelo 1 e aparece no Modelo 2.'],
   ['TS', 'Air Transat', 'TS', 'GEN', 'Wide-body: sempre calços grandes.'],
@@ -549,9 +729,121 @@ function gearView() {
 
 $('q').addEventListener('input', (e) => { state.q = e.target.value.trim(); renderPicker(); });
 $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const m = DATA.filter(matchQ); if (m.length === 1) choose(m[0].iata); } });
+$('std').addEventListener('input', renderPax); $('std').addEventListener('change', renderPax);
 ['d-type', 'd-in', 'd-out'].forEach((id) => { $(id).addEventListener('input', delayView); $(id).addEventListener('change', delayView); });
 if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(cv); else window.addEventListener('resize', draw);
 renderPicker();
+
+// ---- Turnaround Manager (one flight, kept on this phone until "Novo voo")
+const TKEY = 'turnaround-manager-flight';
+// Load'n Go (Transavia e Eurowings): pôr aqui o link quando estiver publicado
+const LOADNGO_URL = 'https://blueveg.github.io/Loadngo/';
+const LOADNGO_AIR = { HV: 'HV', EW: 'EW' };
+function loadngoLink() {
+  if (!LOADNGO_URL) return null;
+  const q = new URLSearchParams({ airline: LOADNGO_AIR[T.air] || '', type: T.type || '', std: T.std || '' });
+  return LOADNGO_URL + (LOADNGO_URL.includes('?') ? '&' : '?') + q.toString();
+}
+const T = { air: '', type: '', stand: 'remoto', std: '', inb: '', done: {} };
+try { Object.assign(T, JSON.parse(localStorage.getItem(TKEY) || '{}')); } catch (e) { /* no saved flight */ }
+const tSave = () => { try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch (e) { /* storage unavailable */ } };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const rel = (t) => ((t - nowMin() + 1440 + 720) % 1440) - 720; // minutes from now to clock time t (−720..720)
+const dur = (m) => { const a = Math.abs(m); return (a >= 60 ? Math.floor(a / 60) + ' h ' + String(a % 60).padStart(2, '0') : a) + ' min'; };
+function tSteps(a) {
+  const out = [], c = CKIN[a.iata], pc = PAX_CUSTOM[a.iata];
+  const svc = (a.water ? 'Água ✔' : 'Água ✖') + ' · ' + (a.wc ? 'Despejo ✔' : 'Despejo ✖');
+  if (T.stand === 'manga') out.push({ id: 'ab', t: 'Clicar no botão da manga (airbridge)' });
+  if (FONIA.has(a.iata)) out.push({ id: 'fonia', t: 'Fonia', sub: FONIA_NOTE[a.iata] || '' });
+  out.push({ id: 'porta', t: 'Bater à porta' });
+  out.push({ id: 'agua', t: 'Perguntar a água e o despejo', sub: 'Contratado: ' + svc });
+  out.push({ id: 'prm', t: 'Confirmar PRM à chegada', sub: 'Ver se a MyWay está lá' });
+  out.push({ id: 'walk', t: 'Walkaround', sub: 'Também pode ser feito antes de bater à porta' });
+  out.push({ id: 'desc', t: 'Ver o descarregamento', sub: 'Ver se está tudo bem com o avião' });
+  if (pc && a.iata === 'LS') out.push({ id: 'prev', t: 'Previsão de pax e malas', at: 60 });
+  const ckc = c ? mins(c[2]) : pc ? mins(pc.items.find((x) => /Check-in fecha/.test(x[0]))[1]) : null;
+  out.push({ id: 'ck', t: 'Fecho do check-in: fazer o carregamento', sub: LOADNGO_AIR[a.iata] ? 'No Load\'n Go' : '', at: ckc, ldm: !!LOADNGO_AIR[a.iata] });
+  out.push({ id: 'lir', t: 'Entregar a LIR ao chefe de equipa' });
+  out.push({ id: 'ls', t: 'Entregar o loadsheet ao comandante' });
+  out.push({ id: 'emb', t: 'Início do embarque', sub: 'Antes ou depois do fecho do check-in, conforme os dados disponíveis' });
+  out.push({ id: 'carr', t: 'Ver o carregamento e confirmar as peças com o chefe de equipa', sub: (a.water || a.wc) ? 'Observar se ' + [a.water && 'a água', a.wc && 'o despejo'].filter(Boolean).join(' e ') + (a.water && a.wc ? ' foram feitos' : ' foi feito') : '' });
+  const gate = c ? (T.stand === 'manga' ? c[5] : c[4]) : pc ? pc.items.find((x) => /Porta fecha/.test(x[0]))[1] : null;
+  out.push({ id: 'gate', t: 'Fecho da porta de embarque', sub: 'Comunicar os offloads · ver se a bagagem está ok · fazer as LMC', at: gate ? mins(gate) : null });
+  if (WAVE_DOORS[a.iata]) { const w = T.wave === 'first' ? 'first' : 'normal'; out.push({ id: 'doors', t: 'Close doors', sub: w === 'first' ? 'First wave' : 'Rotação normal', at: mins(WAVE_DOORS[a.iata][w]) }); }
+  else (EXTRA_PAX[a.iata] || []).forEach(([k, v]) => out.push({ id: 'x-' + k, t: k, at: mins(v) }));
+  return out;
+}
+function tmView() {
+  const a = DATA.find((x) => x.iata === T.air) || null;
+  const ty = $('t-type'); ty.textContent = '';
+  const rot = a ? a.rot : [];
+  const o0 = el('option', null, rot.length ? 'Escolher…' : 'Sem tempo mínimo'); o0.value = ''; ty.appendChild(o0);
+  rot.forEach((x) => { const o = el('option', null, (x.label || x.type) + ' (' + x.min + ' min)'); o.value = x.type; ty.appendChild(o); });
+  if (rot.length === 1 && !T.type) T.type = rot[0].type;
+  ty.value = rot.some((x) => x.type === T.type) ? T.type : '';
+  $('t-air').value = T.air; $('t-std').value = T.std; $('t-in').value = T.inb;
+  document.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.st === T.stand)));
+  $('t-wave-f').hidden = !(a && WAVE_DOORS[a.iata]);
+  document.querySelectorAll('[data-wv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wv === (T.wave === 'first' ? 'first' : 'normal'))));
+  const std = parseHM(T.std), inb = parseHM(T.inb), m = a ? a.rot.find((x) => x.type === T.type) : null;
+  const cd = $('t-cd'); cd.textContent = ''; cd.hidden = std == null; cd.className = 'cd';
+  if (std != null) {
+    const r = rel(std);
+    cd.appendChild(el('small', null, 'STD ' + clock(std)));
+    cd.appendChild(el('div', 'big', r >= 0 ? 'Faltam ' + dur(r) : 'STD passou há ' + dur(r)));
+    if (r < 0) cd.className = 'cd late';
+    if (inb != null && m) { const out = inb + m.min; cd.appendChild(el('small', null, 'Pode sair a partir das ' + clock(out) + ' (calçou ' + clock(inb) + ' + ' + m.min + ' min)')); }
+  }
+  const ch = $('t-chips'); ch.textContent = '';
+  if (a) [['Água', a.water], ['Despejo', a.wc], ['Fonia', FONIA.has(a.iata)], ['WIWO', WIWO.has(a.iata)]].forEach(([k, v]) => ch.appendChild(el('span', v ? 'yes' : '', (v ? '✔ ' : '✖ ') + k)));
+  const ul = $('t-steps'); ul.textContent = '';
+  if (!a) { $('t-count').textContent = 'Escolhe a companhia para ver os passos.'; return; }
+  const st = tSteps(a);
+  $('t-count').textContent = st.filter((s) => T.done[s.id]).length + ' de ' + st.length + ' feitos';
+  st.forEach((s) => {
+    const li = el('li'), b = el('button', 'step'); b.type = 'button';
+    const done = !!T.done[s.id]; let cls = done ? ' done' : '';
+    b.appendChild(el('span', 'box', done ? '✔' : ''));
+    const tx = el('span', 'tt', s.t); if (s.sub) tx.appendChild(el('span', 'sub', s.sub)); if (done && typeof T.done[s.id] === 'string') tx.appendChild(el('span', 'sub', 'Feito às ' + T.done[s.id])); b.appendChild(tx);
+    const at = el('span', 'at');
+    if (s.at != null) {
+      at.appendChild(document.createTextNode(std != null ? clock(std - s.at) : '−' + s.at + ' min'));
+      if (std != null) {
+        const r = rel(std - s.at);
+        at.appendChild(el('small', null, done ? '−' + s.at + ' min' : r >= 0 ? 'em ' + dur(r) : 'há ' + dur(r)));
+        if (!done && r < 0) cls += ' over'; else if (!done && r <= 10) cls += ' soon';
+      }
+    }
+    b.appendChild(at); b.className = 'step' + cls;
+    b.addEventListener('click', () => { T.done[s.id] = T.done[s.id] ? false : clock(nowMin()); tSave(); tmView(); });
+    li.appendChild(b);
+    if (s.ldm) {
+      const href = loadngoLink();
+      if (href) { const lk = el('a', 'nowb ldmlink', 'Abrir o Load\'n Go →'); lk.href = href; lk.target = '_blank'; lk.rel = 'noopener'; li.appendChild(lk); }
+      else li.appendChild(el('p', 'small', 'Link do Load\'n Go ainda por configurar.'));
+    }
+    ul.appendChild(li);
+  });
+}
+(function initTM() {
+  const sel = $('t-air');
+  const o0 = el('option', null, 'Escolher…'); o0.value = ''; sel.appendChild(o0);
+  DATA.forEach((a) => { const o = el('option', null, a.iata + ' — ' + a.name); o.value = a.iata; sel.appendChild(o); });
+  sel.addEventListener('change', () => { T.air = sel.value; T.type = ''; T.done = {}; tSave(); tmView(); });
+  $('t-type').addEventListener('change', (e) => { T.type = e.target.value; tSave(); tmView(); });
+  [['t-std', 'std'], ['t-in', 'inb']].forEach(([id, k]) => { const f = () => { T[k] = $(id).value; tSave(); tmView(); }; $(id).addEventListener('input', f); $(id).addEventListener('change', f); });
+  document.querySelectorAll('[data-wv]').forEach((b) => b.addEventListener('click', () => { T.wave = b.dataset.wv; tSave(); tmView(); }));
+  $('t-now').addEventListener('click', () => { T.inb = clock(nowMin()); tSave(); tmView(); });
+  document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => { T.stand = b.dataset.st; tSave(); tmView(); }));
+  $('t-new').addEventListener('click', () => { Object.assign(T, { air: '', type: '', stand: 'remoto', wave: 'normal', std: '', inb: '', done: {} }); tSave(); tmView(); });
+  const views = (v) => {
+    $('v-memo').setAttribute('aria-selected', String(v === 'memo')); $('v-tm').setAttribute('aria-selected', String(v === 'tm'));
+    $('view-memo').hidden = v !== 'memo'; $('view-tm').hidden = v !== 'tm';
+    if (v === 'tm') tmView(); else draw();
+  };
+  $('v-memo').addEventListener('click', () => views('memo')); $('v-tm').addEventListener('click', () => views('tm'));
+  setInterval(() => { if (!$('view-tm').hidden) tmView(); }, 20000);
+})();
 </script>
 
 </body></html>
