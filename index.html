@@ -169,6 +169,10 @@
     text-transform: uppercase;
     margin: 0 0 6px;
   }
+  .dept-badge{
+    display:inline-flex; align-items:center; padding:3px 9px; border-radius:6px;
+    font-weight:800; font-size:12px; letter-spacing:.08em;
+  }
   h1{
     font-family: var(--mono);
     font-weight: 700;
@@ -2316,7 +2320,7 @@
         <rect x="48" y="-10" width="2" height="2" fill="#5FE0FF" opacity="0.2"/>
       </svg>
     </div>
-    <div style="display:flex; align-items:center; justify-content:flex-start; gap:16px; margin:0 0 6px;"><p class="eyebrow" style="margin:0; white-space:nowrap;">TTAE GRUPO · FAO · PAX</p></div>
+    <div style="display:flex; align-items:center; justify-content:flex-start; gap:16px; margin:0 0 6px;"><p class="eyebrow" style="margin:0; white-space:nowrap;"><span class="dept-badge" style="background:#5FE0FF; color:#042430;">TTAE</span></p></div>
     <h1 id="board-main-title">TROCA-MISTO</h1>
     <p id="board-gostaff-tagline" class="hidden">Tudo ligado. Tudo mais simples. Tudo num só lugar.</p>
     <div class="board-stats board-stats-top">
@@ -3535,7 +3539,8 @@ const GROUPS = { '': 'TTAE', sup: 'SUPERVISÃO', disp: 'DISPATCHER' };
 const GROUP = (function(){ try{ const g = localStorage.getItem('trocaMistoGroup') || ''; return GROUPS[g] ? g : ''; }catch(e){ return ''; } })();
 const GROUP_LABEL = GROUPS[GROUP];
 const PEOPLE_WORD = GROUP === 'sup' ? ['Supervisor', 'Supervisores'] : GROUP === 'disp' ? ['Dispatcher', 'Dispatchers'] : ['Agente', 'Agentes'];   // what a person on the schedule is called in this department
-try{ if(GROUP){ document.documentElement.classList.add('grp-' + GROUP); if(GROUP === 'sup' || GROUP === 'disp'){ const wl = document.getElementById('stat-workers-label'); if(wl) wl.textContent = GROUP === 'sup' ? 'SUPERVISORES' : 'DISPATCHERS'; } const eb = document.querySelector('.eyebrow'); if(eb) eb.textContent = GROUP_LABEL + ' · FAO · PAX'; } }catch(e){}
+const DEPT_BADGE = { '': ['TTAE','#5FE0FF','#042430'], sup: ['SUPV','#FF5FA6','#2b0014'], disp: ['DISP','#FFB300','#2b1800'] };
+try{ if(GROUP){ document.documentElement.classList.add('grp-' + GROUP); if(GROUP === 'sup' || GROUP === 'disp'){ const wl = document.getElementById('stat-workers-label'); if(wl) wl.textContent = GROUP === 'sup' ? 'SUPERVISORES' : 'DISPATCHERS'; } const eb = document.querySelector('.eyebrow'); const db = DEPT_BADGE[GROUP]; if(eb && db) eb.innerHTML = '<span class="dept-badge" style="background:' + db[1] + '; color:' + db[2] + ';">' + db[0] + '</span>'; } }catch(e){}
 const GLOBAL_KEY = /Enabled$|^maintenance$|^flightlist$|^flightairlines$|^aistaff$|^tasks$|^taskreq$|^banned$|^privacyText$|^privacyPolicy$|^docsData$|^turnaround$|^appName$/;   // settings and check-in-only data: one copy for everybody — turnaround is filled in by TTAE and read by dispatchers/supervisors, so it must never be split per department; appName is the same word for every department too
 function gScope(key, g){ g = (g === undefined ? GROUP : g); if(g === 'disp' && key === 'flightairlines') return 'disp_flightairlines';   // dispatchers have their own airline list
   return g && !GLOBAL_KEY.test(key) ? g + '_' + key : key; }
