@@ -15004,18 +15004,25 @@ function mtDeskFor(label, deskList){
   return /\bE(ZY|JU|ZS|CE)\b/i.test(clean) ? deskList[deskList.length - pos] : deskList[pos - 1];
 }
 // Dispatchers working the same aircraft (their copy of the day is data/disptasks): [id, name, start, end]
+// Two viewers use this: a check-in agent (GROUP==='') reads the shared DISP_DOC roster, correcting keys
+// against their own MT_DOC.flights; a dispatcher viewing their own card (GROUP==='disp') already HAS the
+// same roster as MT_DOC (that's what "disptasks" is for that session), and corrects against TT_DOC.flights
+// (the check-in page's flight list) instead, since dispatcher data carries no flight list of its own.
 function mtDispFor(t, colr){
   try{
-    if(GROUP !== '' || (colr !== '#0066cc' && colr !== '#dbffaa') || !DISP_DOC || !DISP_DOC.a || !MT_DOC || DISP_DOC.date !== MT_DOC.date) return [];
-    const want = mtKeyId(mtKey(t)); if(!want) return [];
+    if((GROUP !== '' && GROUP !== 'disp') || (colr !== '#0066cc' && colr !== '#dbffaa')) return [];
+    const roster = GROUP === 'disp' ? MT_DOC : DISP_DOC;
+    const flSrc = GROUP === 'disp' ? (TT_DOC && TT_DOC.flights) : (MT_DOC && MT_DOC.flights);
+    if(!roster || !roster.a || !MT_DOC || (GROUP === '' && roster.date !== MT_DOC.date)) return [];
+    const want = mtKeyId(mtKeyRaw(t, flSrc)); if(!want) return [];
+    const me = GROUP === 'disp' ? String(mtStaffId()) : null;
     const out = [];
-    Object.keys(DISP_DOC.a).forEach(id => {
+    Object.keys(roster.a).forEach(id => {
+      if(me !== null && id === me) return;   // don't list the dispatcher viewer as their own "DISPATCHER" colleague
       const hid = !!(DISP_HIDE && DISP_HIDE[id]);   // INCOG / OUT in the DISPATCHER department: the name shows as ???
-      let rec = null; try{ rec = JSON.parse(DISP_DOC.a[id]); }catch(e){}
+      let rec = null; try{ rec = JSON.parse(roster.a[id]); }catch(e){}
       if(!rec || !rec.t) return;
-      // DISPATCHER's own data has no flight list to self-correct with; borrow ours (MT_DOC.flights) so a
-      // dispatcher task that needs correcting is matched the same way a check-in task would be
-      rec.t.forEach(x => { if(String(x[3]) === '919' && x[5] && mtKeyId(mtKeyRaw(x, MT_DOC.flights)) === want){ out.push([id, hid ? '???' : (rec.n || id), mtToMin(x[1]), mtToMin(x[2]), x[0] || '']); } });
+      rec.t.forEach(x => { if(String(x[3]) === '919' && x[5] && mtKeyId(mtKeyRaw(x, flSrc)) === want){ out.push([id, hid ? '???' : (rec.n || id), mtToMin(x[1]), mtToMin(x[2]), x[0] || '']); } });
     });
     const o = {}; out.forEach(x => { o[x[0]] = x; });
     return Object.keys(o).map(k => o[k]);
@@ -15133,9 +15140,9 @@ function mtTeamHtml(t, colr, rowKey){
     if(sup) parts.push({ t: 'SUPERVISOR', c: SUPC, b: supRow });
     if(depL.length) parts.push({ t: 'PARTIDA', c: PARTC, b: names(depL, PARTC) });
     if(arrL.length) parts.push({ t: 'ACOLHIMENTO', c: ACOLC, b: names(arrL, ACOLC) });
-    const showNow = now.length > 1 || (now.length === 1 && String(now[0][0]) !== me);   // only me on this aircraft: no DISPATCHER section
-    if(showNow) parts.push({ t: parts.length ? 'DISPATCHER' : '', c: DISPC, b: names(now, DISPC) });
-    const cnt = (showNow ? now.length : 0) + depL.length + arrL.length;
+    // other dispatchers (919-coded, real dispatcher duty) on this aircraft — "disp" already excludes the viewer
+    if(disp.length) parts.push({ t: parts.length ? 'DISPATCHER' : '', c: DISPC, b: names(disp, DISPC) });
+    const cnt = disp.length + depL.length + arrL.length;
     return '<div class="mt-team" data-k="' + mtEsc(rowKey) + '">' + icon + (cnt ? '<b>' + cnt + '</b>' : '') + '</div><div class="mt-pop">' + sec(parts) + '</div>';
   }
   return '<div class="mt-team" data-k="' + mtEsc(rowKey) + '">' + icon + ((supOnly ? other.length : now.length + other.length) ? '<b>' + (supOnly ? other.length : now.length + other.length) + '</b>' : '') + '</div>' +   // the dispatcher is listed but not counted
