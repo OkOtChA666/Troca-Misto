@@ -802,7 +802,10 @@
   .dc-c.q{ cursor:pointer; } .dc-c.q span b{ font:800 13px var(--mono); margin-right:10px; } .dc-c.q::after{ content:'›'; color:#55627f; font-size:20px; }
   .dq-back{ display:inline-block; font:700 12px var(--mono); letter-spacing:.1em; color:#7fd0ff; padding:6px 2px 12px; cursor:pointer; }
   .dq-hero{ position:relative; background:#151d2e; border-left:4px solid #2fbf71; border-radius:12px; padding:14px; margin-bottom:12px; }
-  .dq-hero .n{ font:800 22px var(--sans); color:#fff; margin:0 0 8px; padding-right:78px; }
+  .dq-top{ display:flex; align-items:center; gap:10px; margin-bottom:8px; padding-right:78px; }
+  .dq-logo{ width:34px; height:34px; border-radius:8px; background:#232d45; display:flex; align-items:center; justify-content:center; flex:none; overflow:hidden; }
+  .dq-logo img{ width:100%; height:100%; object-fit:contain; }
+  .dq-hero .n{ font:800 22px var(--sans); color:#fff; margin:0; }
   .dq-codes{ display:flex; gap:18px; }
   .dq-cg{ display:flex; flex-direction:column; align-items:center; }
   .dq-cl{ font:700 9px var(--mono); letter-spacing:.08em; color:#5a6788; margin-bottom:2px; text-align:center; }
@@ -11150,7 +11153,8 @@ function renderDocs(){
       const pv = key => { const v = (DOC.pec && DOC.pec[r.c] && DOC.pec[r.c][key]) || ''; return v ? esc(v) : '<i class="nv">por definir</i>'; };
       const pages = DOC_QP.map((t, n) => n === 0 ? '<div class="dq-p"><div class="dq-sec">CHECK-IN</div><div class="dq-g">' + tile('ABRE', esc(r.o), 'data-tm="1"') + tile('FECHA', esc(r.cl), 'data-tm="1"') + '</div><div class="dq-sec">GATE</div><div class="dq-g">' + tile('FECHA REMOTO', esc(r.gr) + "'", 'data-tm="1"') + tile('FECHA MANGA', esc(r.gm) + "'", 'data-tm="1"') + '</div><div class="dq-sec">MATERIAL</div><div class="dq-g dq-m">' + tile('ROLO', pv('rolo'), 'data-pec="rolo"') + tile('CARTÃO DE EMBARQUE', pv('cartoes'), 'data-pec="cartoes"') + '</div></div>' : (t === 'COBRANÇAS' || t === 'NOTAS') ? '<div class="dq-p">' + (t === 'COBRANÇAS' ? '<div class="dq-sec">PAGAMENTOS</div><div class="dq-g dq-m dq-1">' + tile('COBRANÇAS', pv('cobr'), 'data-pec="cobr"') + '</div><div class="dq-sec">MÉTODO</div>' + txt('metodo') : '<div class="dq-sec">NOTAS</div>' + txt('notas')) + '</div>' : '<div class="dq-p"><div class="dq-sec">' + t + '</div>' + DOC_GIB.map(g => '<div class="dq-row"><span>' + g[0] + '</span><b>' + g[1] + '</b></div>').join('') + '</div>').join('');
       const codesHtml = '<div class="dq-codes"><div class="dq-cg"><span class="dq-cl">IATA</span><span class="dq-cv">' + esc(r.c) + '</span></div>' + (r.i ? '<div class="dq-cg"><span class="dq-cl">ICAO</span><span class="dq-cv">' + esc(r.i) + '</span></div>' : '') + '</div>';
-      html += '<div class="dq-hero" style="border-left-color:' + col + '"><span class="dq-tag" style="color:' + col + '">' + esc(r.s) + '</span><div class="n">' + esc(r.n) + '</div>' + codesHtml + '</div><div class="dq-pg" id="dq-pg">1/' + DOC_QP.length + ' · ' + DOC_QP[0] + '</div><div class="dq-sl" id="dq-sl">' + pages + '</div><div class="dq-dots" id="dq-dots">' + DOC_QP.map((t, n) => '<i data-dp="' + n + '"' + (n === 0 ? ' class="on"' : '') + '></i>').join('') + '</div>';
+      const logoHtml = '<div class="dq-logo" id="dq-logo-box"><img src="https://pics.avs.io/200/200/' + esc(r.c) + '.png" onerror="this.onerror=function(){this.parentNode.style.display=\'none\';};this.src=\'https://img.wway.io/pics/root/' + esc(r.c) + '@png?exar=1&rs=fit:200:200\';"></div>';
+      html += '<div class="dq-hero" style="border-left-color:' + col + '"><span class="dq-tag" style="color:' + col + '">' + esc(r.s) + '</span><div class="dq-top">' + logoHtml + '<div class="n">' + esc(r.n) + '</div></div>' + codesHtml + '</div><div class="dq-pg" id="dq-pg">1/' + DOC_QP.length + ' · ' + DOC_QP[0] + '</div><div class="dq-sl" id="dq-sl">' + pages + '</div><div class="dq-dots" id="dq-dots">' + DOC_QP.map((t, n) => '<i data-dp="' + n + '"' + (n === 0 ? ' class="on"' : '') + '></i>').join('') + '</div>';
     } else {
       html += DOC.tempos.map((r, i) => ({ r, i })).filter(x => !q || (x.r.c + ' ' + x.r.n).toLowerCase().indexOf(q) >= 0).map(x => '<div class="dc-c q" data-q="' + x.i + '"><span><b>' + esc(x.r.c) + '</b>' + esc(x.r.n) + '</span></div>').join('');
     }
