@@ -15122,7 +15122,11 @@ function mtTeamHtml(t, colr, rowKey){
   const icon = '<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   if(GROUP === 'disp'){
     // a dispatcher's list: supervisor, who is at the gate (PARTIDA, LR), ACOLHIMENTO, and the dispatchers on the aircraft
-    const depL = tt.dep.concat(colr === '#dbffaa' ? other : []), arrL = tt.arr.concat(colr === '#0066cc' ? other : []);
+    // "other" (same-side dispatcher-roster matches) can repeat someone already found via tt (the check-in roster,
+    // e.g. a dispatcher covering check-in today) — drop those so nobody is listed twice
+    const ttIds = {}; tt.dep.forEach(x => { ttIds[x[0]] = 1; }); tt.arr.forEach(x => { ttIds[x[0]] = 1; });
+    const otherNoDup = other.filter(x => !ttIds[x[0]]);
+    const depL = tt.dep.concat(colr === '#dbffaa' ? otherNoDup : []), arrL = tt.arr.concat(colr === '#0066cc' ? otherNoDup : []);
     const parts = [];
     if(sup) parts.push({ t: 'SUPERVISOR', c: SUPC, b: supRow });
     if(depL.length) parts.push({ t: 'PARTIDA', c: PARTC, b: names(depL, PARTC) });
