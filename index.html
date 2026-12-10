@@ -15029,13 +15029,18 @@ function mtTtaeFor(t, colr){
     // DISP_DOC (this dispatcher's own data) never carries a flight list, so its own key is never auto-corrected;
     // borrow the CHECK-IN page's flight list (TT_DOC.flights) for BOTH sides of the comparison, so a task that
     // needed correcting is corrected the same way here as it already is on the check-in agent's own card
-    const want = mtKeyId(mtKeyRaw(t, TT_DOC.flights)); if(!want) return none;
+    const tk = mtKeyRaw(t, TT_DOC.flights); if(!tk) return none;
     const dep = {}, arr = {};
     Object.keys(TT_DOC.a).forEach(id => {
       let rec = null; try{ rec = JSON.parse(TT_DOC.a[id]); }catch(e){}
       if(!rec || !rec.t) return;
       rec.t.forEach(x => {
-        if(!x[5] || mtKeyId(mtKeyRaw(x, TT_DOC.flights)) !== want) return;
+        const xk = mtKeyRaw(x, TT_DOC.flights);
+        // same exact-match-first rule mtTeamFor() uses for the check-in agent's own view: only fall back to
+        // matching by flight NUMBER alone (mtKeyId) when one side is a "NAME:" guess, not for every task —
+        // matching by number alone pulled in people on an unrelated task that merely shares a flight number
+        const sameFlight = !!xk && (xk === tk || ((tk.indexOf('NAME:') === 0 || xk.indexOf('NAME:') === 0) && mtKeyId(xk) === mtKeyId(tk)));
+        if(!sameFlight) return;
         const c = mtColor(x[3]);
         const hid = !!(typeof DISP_HIDE !== 'undefined' && DISP_HIDE && DISP_HIDE[id]);   // a dispatcher (INCOG/OUT) working check-in today: show as ???
         const row = [id, hid ? '???' : ((typeof NAME_FIXES !== 'undefined' && NAME_FIXES[id]) || rec.n || id), mtToMin(x[1]), mtToMin(x[2]), x[0] || ''];
