@@ -14012,6 +14012,8 @@ let MT_UNSUB = null, MT_LISTENING = false, MT_TICK = null, MT_DOC = null, MT_ERR
 let DISP_DOC = null, DISP_UNSUB = null, TT_DOC = null;
 // Dispatchers marked INCOG or OUT (in the DISPATCHER department) are left out of the list shown in the check-in PARTIDA / ACOLHIMENTO cards. Refreshed at most every 5 minutes.
 let DISP_HIDE = null, DISP_HIDE_AT = 0;
+// shown in place of a masked ("???") person's initials avatar — Chromium's own incognito glyph (hat + glasses)
+const MT_INCOG_SVG = '<svg viewBox="0 0 16 16" width="30" height="30" fill="currentColor" style="display:block;margin:auto"><path d="M5.16,12.83a1.95,1.95 0 0,1 -1.44,-0.59a1.96,1.96 0 0,1 -0.59,-1.44c0,-0.57 0.2,-1.05 0.59,-1.44c0.39,-0.39 0.87,-0.59 1.44,-0.59c0.42,0 0.8,0.12 1.14,0.36c0.34,0.24 0.59,0.55 0.75,0.93a2.38,2.38 0 0,1 0.91,-0.18a2.43,2.43 0 0,1 0.92,0.18a2.1,2.1 0 0,1 0.74,-0.93c0.34,-0.24 0.72,-0.36 1.14,-0.36c0.57,0 1.04,0.2 1.44,0.59c0.4,0.4 0.59,0.88 0.59,1.44c0,0.57 -0.2,1.05 -0.59,1.44c-0.39,0.4 -0.87,0.59 -1.44,0.59c-0.43,0 -0.82,-0.12 -1.16,-0.36a1.89,1.89 0 0,1 -0.73,-0.95a1.25,1.25 0 0,0 -1.41,-0.28c-0.16,0.07 -0.29,0.16 -0.41,0.28c-0.14,0.39 -0.38,0.71 -0.73,0.95a2,2 0 0,1 -1.16,0.36Zm0,-1.27a0.74,0.74 0 0,0 0.54,-0.22a0.74,0.74 0 0,0 0.23,-0.54a0.74,0.74 0 0,0 -0.23,-0.54a0.73,0.73 0 0,0 -0.54,-0.23a0.73,0.73 0 0,0 -0.54,0.23a0.75,0.75 0 0,0 -0.23,0.54c0,0.21 0.08,0.39 0.23,0.54a0.74,0.74 0 0,0 0.54,0.22Zm5.6,0a0.75,0.75 0 0,0 0.54,-0.22a0.74,0.74 0 0,0 0.23,-0.54a0.73,0.73 0 0,0 -0.23,-0.54a0.74,0.74 0 0,0 -0.54,-0.23a0.73,0.73 0 0,0 -0.54,0.23a0.73,0.73 0 0,0 -0.23,0.54c0,0.21 0.08,0.39 0.23,0.54a0.74,0.74 0 0,0 0.54,0.22ZM2.3,8V6.68h2.04L5.59,2.78a1.04,1.04 0 0,1 0.45,-0.52c0.2,-0.11 0.42,-0.14 0.68,-0.08l1.25,0.33l1.25,-0.33a0.91,0.91 0 0,1 0.67,0.08c0.2,0.11 0.35,0.28 0.45,0.52l1.26,3.9h2.12V8Zm3.5,-1.32h4.33l-0.99,-3.05l-1.18,0.31l-1.18,-0.31Zm2.18,-0.07h2.19h-4.39Z"/></svg>';
 async function mtLoadDispHide(){
   if(Date.now() - DISP_HIDE_AT < 300000) return;
   DISP_HIDE_AT = Date.now();
@@ -15079,7 +15081,7 @@ function mtTeamHtml(t, colr, rowKey){
   const isLR = x => /(^|\s)LR$/i.test(String(x[4] || '').replace(/^<\s*/, '').replace(/\s*\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}\s*$/, '').trim());
   const ini = n => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); const a = w.length ? w[0].charAt(0) : '', b = w.length > 1 ? w[w.length - 1].charAt(0) : (w[0] || '').charAt(1); const r = (a + b).toUpperCase(); return /[A-ZÀ-Ý]/.test(r) ? r : '?'; };
   const dk = col => col === '#dbffaa' ? ';color:#0b1220' : '';
-  const av = (name, col, id, ph2) => { const ph = ph2 || (id !== undefined && id !== null && typeof photoOf === 'function' ? photoOf(id) : ''); return '<span class="mt-av" style="background:' + col + dk(col) + '">' + (ph ? '<img src="' + ph + '" alt="">' : mtEsc(ini(name))) + '</span>'; };
+  const av = (name, col, id, ph2) => { const ph = ph2 || (id !== undefined && id !== null && typeof photoOf === 'function' ? photoOf(id) : ''); return '<span class="mt-av" style="background:' + col + dk(col) + '">' + (ph ? '<img src="' + ph + '" alt="">' : (name === '???' ? MT_INCOG_SVG : mtEsc(ini(name)))) + '</span>'; };
   const nm = (x, col) => {
     const d = deskOf(x), isMe = String(x[0]) === me;
     // check-in popovers always reserve the badge column (an invisible one when the desks are hidden), so the popover keeps the same width either way
@@ -15281,7 +15283,7 @@ function sfPopHtml(tm, r){
   const row = (id, name, col, lr) => {
     const isMe = String(id) === me, nice = isMe ? 'Tu' : (name === '???' ? name : niceListName(name));
     const ph = (typeof photoOf === 'function' && name !== '???') ? photoOf(id) : '';
-    return '<div class="mt-pp' + (isMe ? ' me' : '') + '"><span class="mt-av" style="background:' + col + (col === '#dbffaa' ? ';color:#0b1220' : '') + '">' + (ph ? '<img src="' + ph + '" alt="">' : escapeHtml(ini(nice))) + '</span><span class="mt-pn">' + escapeHtml(nice) + '</span>' + (lr ? '<span class="mt-desk">LR</span>' : '') + '</div>';
+    return '<div class="mt-pp' + (isMe ? ' me' : '') + '"><span class="mt-av" style="background:' + col + (col === '#dbffaa' ? ';color:#0b1220' : '') + '">' + (ph ? '<img src="' + ph + '" alt="">' : (nice === '???' ? MT_INCOG_SVG : escapeHtml(ini(nice)))) + '</span><span class="mt-pn">' + escapeHtml(nice) + '</span>' + (lr ? '<span class="mt-desk">LR</span>' : '') + '</div>';
   };
   const grp = (map, col) => {
     const ids = Object.keys(map).sort((x, y) => String(map[x]).localeCompare(String(map[y])));
