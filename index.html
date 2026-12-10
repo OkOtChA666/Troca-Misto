@@ -15035,10 +15035,7 @@ function mtTtaeFor(t, colr){
       let rec = null; try{ rec = JSON.parse(TT_DOC.a[id]); }catch(e){}
       if(!rec || !rec.t) return;
       rec.t.forEach(x => {
-        // was "!x[5] || ..." — but a hand-corrected turnaround (e.g. Planete left the flight key blank)
-        // still resolves its key from the task label via mtKeyRaw, the same way the check-in agent's own
-        // card already does with mtKey(); requiring x[5] here skipped those people for no reason
-        if(mtKeyId(mtKeyRaw(x, TT_DOC.flights)) !== want) return;
+        if(!x[5] || mtKeyId(mtKeyRaw(x, TT_DOC.flights)) !== want) return;
         const c = mtColor(x[3]);
         const hid = !!(typeof DISP_HIDE !== 'undefined' && DISP_HIDE && DISP_HIDE[id]);   // a dispatcher (INCOG/OUT) working check-in today: show as ???
         const row = [id, hid ? '???' : ((typeof NAME_FIXES !== 'undefined' && NAME_FIXES[id]) || rec.n || id), mtToMin(x[1]), mtToMin(x[2]), x[0] || ''];
