@@ -15142,7 +15142,7 @@ function mtTeamHtml(t, colr, rowKey){
     if(arrL.length) parts.push({ t: 'ACOLHIMENTO', c: ACOLC, b: names(arrL, ACOLC) });
     // other dispatchers (919-coded, real dispatcher duty) on this aircraft — "disp" already excludes the viewer
     if(disp.length) parts.push({ t: parts.length ? 'DISPATCHER' : '', c: DISPC, b: names(disp, DISPC) });
-    const cnt = disp.length + depL.length + arrL.length;
+    const cnt = depL.length + arrL.length;   // dispatchers aren't staff at the gate, same as the check-in agent's own view doesn't count them either
     return '<div class="mt-team" data-k="' + mtEsc(rowKey) + '">' + icon + (cnt ? '<b>' + cnt + '</b>' : '') + '</div><div class="mt-pop">' + sec(parts) + '</div>';
   }
   return '<div class="mt-team" data-k="' + mtEsc(rowKey) + '">' + icon + ((supOnly ? other.length : now.length + other.length) ? '<b>' + (supOnly ? other.length : now.length + other.length) + '</b>' : '') + '</div>' +   // the dispatcher is listed but not counted
