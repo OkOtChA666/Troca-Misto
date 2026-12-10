@@ -6192,7 +6192,6 @@ function applyAdminVisibility(){
           return '';
         }catch(e){ return ''; }
       };
-      const wIcon = (c) => [1].includes(c) ? '☀️' : [2,3,25].includes(c) ? '⛅' : [4,5,24,27].includes(c) ? '☁️' : [16,17,26].includes(c) ? '🌫️' : [18,28].includes(c) ? '❄️' : [19,20,23].includes(c) ? '⛈️' : [21,29,30].includes(c) ? '🌨️' : [6,7,8,9,10,11,12,13,14,15].includes(c) ? '🌧️' : '';
       const paint = () => {
         const tEl = document.getElementById('bento-greet-text'); const wEl = document.getElementById('bento-greet-weather');
         if(!tEl) return;
@@ -6204,7 +6203,7 @@ function applyAdminVisibility(){
           const extra = bentoGreetExtra();
           tEl.textContent = 'OLÁ, ' + greet + (extra ? '. ' + extra : '');
         }
-        wEl.textContent = w ? (wIcon(w.code) + ' ' + w.tMax + '°') : ''; };
+        wEl.textContent = w ? (w.icon + ' ' + w.temp + '°') : ''; };
       paint(); setInterval(paint, 15000);
       // a grab-bag of little one-off actions for the bot icon, fired one at a time at a random moment —
       // add more to this list any time to give it an even bigger repertoire
@@ -6273,35 +6272,35 @@ function applyAdminVisibility(){
         const card = e.target.closest('.area-card'); if(!card) return;
         const msg = CARD_MESSAGES[card.id]; if(msg && botTalkEnabled) botSay(msg);
       });
-      // IPMA (free, official PT weather, no key) for Faro: first resolve Faro's globalIdLocal from the
-      // district/island list (cached indefinitely — it never changes), then pull today's daily forecast
-      // (cached 60min — IPMA's daily file only updates a few times a day anyway).
+      // IPMA (free, official PT weather, no key) — real current reading from Faro's own airport
+      // station ("Faro (Aeródromo)", station id 1200554), not a once-a-day forecast: this is the
+      // same near-real-time observation feed IPMA's own site uses, updated roughly hourly.
+      // Icon is a simplification (the feed has no "sky condition" code): rain if it's actually been
+      // raining there recently, otherwise sun by day / moon by night.
+      const FARO_IPMA_STATION = '1200554';
       const fetchWeather = () => { try{
         const cached = JSON.parse(localStorage.getItem('trocaMistoWeatherCache') || 'null');
         const now = Date.now();
-        if(cached && (now - cached.t) < 60*60*1000){ window._bentoWeather = cached.v; paint(); return; }
-        const withFaroId = (id) => {
-          fetch('https://api.ipma.pt/open-data/forecast/meteorology/cities/daily/' + id + '.json')
-            .then(r => r.json())
-            .then(j => { const d0 = j && j.data && j.data[0]; if(!d0) return;
-              const v = { tMin: Math.round(parseFloat(d0.tMin)), tMax: Math.round(parseFloat(d0.tMax)), code: parseInt(d0.idWeatherType, 10) };
-              try{ localStorage.setItem('trocaMistoWeatherCache', JSON.stringify({ t: now, v })); }catch(e){}
-              window._bentoWeather = v; paint(); })
-            .catch(() => {});
-        };
-        let faroId; try{ faroId = localStorage.getItem('trocaMistoFaroIpmaId'); }catch(e){}
-        if(faroId){ withFaroId(faroId); return; }
-        fetch('https://api.ipma.pt/open-data/distrits-islands.json')
+        if(cached && (now - cached.t) < 30*60*1000){ window._bentoWeather = cached.v; paint(); return; }
+        fetch('https://api.ipma.pt/open-data/observation/meteorology/stations/observations.json')
           .then(r => r.json())
-          .then(j => { const list = (j && j.data) || j || [];
-            const faro = list.find(x => (x.local || x.Local || '').toString().toLowerCase() === 'faro');
-            if(!faro) return;
-            const id = faro.globalIdLocal || faro.idLocal || faro.id;
-            try{ localStorage.setItem('trocaMistoFaroIpmaId', String(id)); }catch(e){}
-            withFaroId(id); })
+          .then(j => {
+            if(!j) return;
+            const stamps = Object.keys(j).sort();   // ISO timestamps, ascending
+            let obs = null;
+            for(let i = stamps.length - 1; i >= 0; i--){
+              const cand = j[stamps[i]] && j[stamps[i]][FARO_IPMA_STATION];
+              if(cand && typeof cand.temperatura === 'number' && cand.temperatura > -90){ obs = cand; break; }
+            }
+            if(!obs) return;
+            const h = new Date().getHours(), isNight = h < 7 || h >= 20;
+            const rain = typeof obs.precAcumulada === 'number' && obs.precAcumulada > 0.2;
+            const v = { temp: Math.round(obs.temperatura), icon: rain ? '🌧️' : (isNight ? '🌙' : '☀️') };
+            try{ localStorage.setItem('trocaMistoWeatherCache', JSON.stringify({ t: now, v })); }catch(e){}
+            window._bentoWeather = v; paint(); })
           .catch(() => {});
       }catch(e){} };
-      fetchWeather(); setInterval(fetchWeather, 60*60*1000);
+      fetchWeather(); setInterval(fetchWeather, 30*60*1000);
     }
   }catch(e){}
   // GoStaff: once per page load, land on ÁREA PESSOAL instead of the swap form. Deferred so every
