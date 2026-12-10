@@ -11070,6 +11070,21 @@ const DOC_TEMPOS = [
 const DOC_WIWO = [['easyJet','U2 · EC · DS'],['Eurowings','EW'],['Norwegian','DY · D8'],['Transavia','HV · TO'],['Volotea','V7'],['Wizz Air','W6'],['Icelandair','FI'],['SAS','SK'],['Finnair','AY'],['Air Transat','TS']];
 const DOC_CONTACTOS = [['Coordenação','62405'],['Supervisão','61496'],['Balcão','62406 / 62885'],['Sala Descanso','61498'],['Tapete Partidas','61424 / 61952'],['Portas 101-129','638 + (01 a 29)'],['Porta 322','61303 / 63855'],['Check-In','636 + nº balcão'],['Lost & Found','62407'],['Lounge','61069'],['Fardamento','61958'],['OPS / Suporte','62428 / 61622'],['RH','62462 / 62410'],['My Way','63373 / 61742'],['Incidências','62002'],['Cruz Vermelha','61020'],['Polícia PSP','62688'],];
 const DOC_ICAO = {"HV": "TRA", "TO": "TVF", "BY": "TOM", "X3": "TUI", "TB": "JAF", "OR": "TFL", "6B": "BLX", "EW": "EWG", "V7": "VOE", "W6": "WZZ", "W4": "WMT", "W9": "WUK", "BT": "BTI", "TS": "TSC", "D8": "NAX", "DY": "IBK", "SK": "SAS", "LG": "LGL", "SN": "BRU", "AY": "FIN", "OK": "CSA", "EC": "EJU", "U2": "EZY", "FI": "ICE", "E4": "ENT", "5O": "FPO"};
+// each airline's own website domain, used to pull their small square brand icon (favicon) instead of a hard-to-read wordmark logo
+const DOC_LOGO_DOM = {"HV": "transavia.com", "TO": "transavia.fr", "BY": "tuiairways.com", "X3": "tuifly.com", "TB": "tuifly.be", "OR": "tuifly.nl", "6B": "tuifly.dk", "EW": "eurowings.com", "V7": "volotea.com", "W6": "wizzair.com", "W4": "wizzair.com", "W9": "wizzair.com", "BT": "airbaltic.com", "TS": "airtransat.com", "D8": "norwegian.com", "DY": "norwegian.com", "SK": "flysas.com", "LG": "luxair.lu", "SN": "brusselsairlines.com", "AY": "finnair.com", "OK": "csa.cz", "EC": "easyjet.com", "U2": "easyjet.com", "FI": "icelandair.com", "E4": "enterair.pl"};
+function dqLogoUrls(code){
+  const u = [];
+  const dom = DOC_LOGO_DOM[code];
+  if(dom) u.push('https://www.google.com/s2/favicons?domain=' + dom + '&sz=128');
+  u.push('https://pics.avs.io/200/200/' + code + '.png');
+  u.push('https://img.wway.io/pics/root/' + code + '@png?exar=1&rs=fit:200:200');
+  return u;
+}
+function dqImgFallback(el){
+  const fb = (el.getAttribute('data-fb') || '').split('|').filter(Boolean);
+  if(fb.length){ el.src = fb.shift(); el.setAttribute('data-fb', fb.join('|')); }
+  else { el.parentNode.style.display = 'none'; }
+}
 const CONTACT_RENAMES = { 'Supervisão · Coord.': 'Coordenação', 'Supervisão · Super.': 'Supervisão' };
 function favNum(t){ return String(t || '').split('/')[0].trim(); }   // favourite tile shows only the first number
 function favGet(){ try{ const a = JSON.parse(localStorage.getItem('trocaMistoFavContacts') || '[]'); return Array.isArray(a) ? a.map(n => CONTACT_RENAMES[n] || n) : []; }catch(e){ return []; } }
@@ -11153,7 +11168,8 @@ function renderDocs(){
       const pv = key => { const v = (DOC.pec && DOC.pec[r.c] && DOC.pec[r.c][key]) || ''; return v ? esc(v) : '<i class="nv">por definir</i>'; };
       const pages = DOC_QP.map((t, n) => n === 0 ? '<div class="dq-p"><div class="dq-sec">CHECK-IN</div><div class="dq-g">' + tile('ABRE', esc(r.o), 'data-tm="1"') + tile('FECHA', esc(r.cl), 'data-tm="1"') + '</div><div class="dq-sec">GATE</div><div class="dq-g">' + tile('FECHA REMOTO', esc(r.gr) + "'", 'data-tm="1"') + tile('FECHA MANGA', esc(r.gm) + "'", 'data-tm="1"') + '</div><div class="dq-sec">MATERIAL</div><div class="dq-g dq-m">' + tile('ROLO', pv('rolo'), 'data-pec="rolo"') + tile('CARTÃO DE EMBARQUE', pv('cartoes'), 'data-pec="cartoes"') + '</div></div>' : (t === 'COBRANÇAS' || t === 'NOTAS') ? '<div class="dq-p">' + (t === 'COBRANÇAS' ? '<div class="dq-sec">PAGAMENTOS</div><div class="dq-g dq-m dq-1">' + tile('COBRANÇAS', pv('cobr'), 'data-pec="cobr"') + '</div><div class="dq-sec">MÉTODO</div>' + txt('metodo') : '<div class="dq-sec">NOTAS</div>' + txt('notas')) + '</div>' : '<div class="dq-p"><div class="dq-sec">' + t + '</div>' + DOC_GIB.map(g => '<div class="dq-row"><span>' + g[0] + '</span><b>' + g[1] + '</b></div>').join('') + '</div>').join('');
       const codesHtml = '<div class="dq-codes"><div class="dq-cg"><span class="dq-cl">IATA</span><span class="dq-cv">' + esc(r.c) + '</span></div>' + (r.i ? '<div class="dq-cg"><span class="dq-cl">ICAO</span><span class="dq-cv">' + esc(r.i) + '</span></div>' : '') + '</div>';
-      const logoHtml = '<div class="dq-logo" id="dq-logo-box"><img src="https://pics.avs.io/200/200/' + esc(r.c) + '.png" onerror="this.onerror=function(){this.parentNode.style.display=\'none\';};this.src=\'https://img.wway.io/pics/root/' + esc(r.c) + '@png?exar=1&rs=fit:200:200\';"></div>';
+      const logoUrls = dqLogoUrls(r.c);
+      const logoHtml = '<div class="dq-logo"><img src="' + logoUrls[0] + '" data-fb="' + esc(logoUrls.slice(1).join('|')) + '" onerror="dqImgFallback(this)"></div>';
       html += '<div class="dq-hero" style="border-left-color:' + col + '"><span class="dq-tag" style="color:' + col + '">' + esc(r.s) + '</span><div class="dq-top">' + logoHtml + '<div class="n">' + esc(r.n) + '</div></div>' + codesHtml + '</div><div class="dq-pg" id="dq-pg">1/' + DOC_QP.length + ' · ' + DOC_QP[0] + '</div><div class="dq-sl" id="dq-sl">' + pages + '</div><div class="dq-dots" id="dq-dots">' + DOC_QP.map((t, n) => '<i data-dp="' + n + '"' + (n === 0 ? ' class="on"' : '') + '></i>').join('') + '</div>';
     } else {
       html += DOC.tempos.map((r, i) => ({ r, i })).filter(x => !q || (x.r.c + ' ' + x.r.n).toLowerCase().indexOf(q) >= 0).map(x => '<div class="dc-c q" data-q="' + x.i + '"><span><b>' + esc(x.r.c) + '</b>' + esc(x.r.n) + '</span></div>').join('');
