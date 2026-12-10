@@ -15082,17 +15082,18 @@ function mtTeamHtml(t, colr, rowKey){
   const ini = n => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); const a = w.length ? w[0].charAt(0) : '', b = w.length > 1 ? w[w.length - 1].charAt(0) : (w[0] || '').charAt(1); const r = (a + b).toUpperCase(); return /[A-ZÀ-Ý]/.test(r) ? r : '?'; };
   const dk = col => col === '#dbffaa' ? ';color:#0b1220' : '';
   const av = (name, col, id, ph2) => { const ph = ph2 || (id !== undefined && id !== null && typeof photoOf === 'function' ? photoOf(id) : ''); return '<span class="mt-av" style="background:' + col + dk(col) + '">' + (ph ? '<img src="' + ph + '" alt="">' : (name === '???' ? MT_INCOG_SVG : mtEsc(ini(name)))) + '</span>'; };
+  const nmTxt = (nice, esc) => nice === '???' ? '<span class="mt-desk">INCOGNITO</span>' : esc(nice);
   const nm = (x, col) => {
     const d = deskOf(x), isMe = String(x[0]) === me;
     // check-in popovers always reserve the badge column (an invisible one when the desks are hidden), so the popover keeps the same width either way
     const badge = isLR(x) ? '<span class="mt-desk">LR</span>' : colr !== '#0099ff' ? '' : (d !== null ? '<span class="mt-desk' + (isMe ? ' me' : '') + '">' + d + '</span>' : '<span class="mt-desk" style="visibility:hidden;">00</span>');
     const nice = isMe ? 'Tu' : niceListName(x[1]);
-    return '<div class="mt-pp' + (isMe ? ' me' : '') + (isLR(x) ? ' lr' : '') + (mtNotClockedIn(x[0]) ? ' nopunch' : '') + '">' + av(nice, col || '#3a4f7c', x[0]) + '<span class="mt-pn">' + mtEsc(nice) + '</span>' + badge + '</div>';
+    return '<div class="mt-pp' + (isMe ? ' me' : '') + (isLR(x) ? ' lr' : '') + (mtNotClockedIn(x[0]) ? ' nopunch' : '') + '">' + av(nice, col || '#3a4f7c', x[0]) + '<span class="mt-pn">' + nmTxt(nice, mtEsc) + '</span>' + badge + '</div>';
   };
   const names = (l, col) => srt(l.filter(x => !isLR(x))).map(x => nm(x, col)).join('') + srt(l.filter(isLR)).map(x => nm(x, col)).join('');
   const sec = (items) => items.map((it, i) => it.t ? '<div class="mt-h' + (i === 0 ? ' f' : '') + '" style="background:' + it.c + dk(it.c) + '">' + it.t + '</div>' + it.b : '<div class="mt-g0">' + it.b + '</div>').join('');
   const supId = sfSupIdFor(t, colr);
-  const supRow = '<div class="mt-pp">' + av(sup || '', '#d9661a', null, (supId && SUP_PHOTOS && SUP_PHOTOS[supId]) || '') + '<span class="mt-pn">' + mtEsc(niceListName(sup || '')) + '</span></div>';
+  const supRow = '<div class="mt-pp">' + av(sup || '', '#d9661a', null, (supId && SUP_PHOTOS && SUP_PHOTOS[supId]) || '') + '<span class="mt-pn">' + nmTxt(niceListName(sup || ''), mtEsc) + '</span></div>';
   const SUPC = '#d9661a', DISPC = '#249200', PARTC = '#0066cc', ACOLC = '#dbffaa';   // the same colours as the cards (pale lime needs dark text)
   // "A SEGUIR": people who take over the desks later: name, start time (one aligned column) and desk
   const hhmm = m => mtPad(Math.floor((m % 1440) / 60)) + ':' + mtPad(m % 60);
@@ -15100,7 +15101,7 @@ function mtTeamHtml(t, colr, rowKey){
     const d = deskOf(x);
     const badge = isLR(x) ? '<span class="mt-desk">LR</span>' : (d !== null ? '<span class="mt-desk">' + d + '</span>' : '<span class="mt-desk" style="visibility:hidden;">00</span>');
     const nice = niceListName(x[1]);
-    return '<div class="mt-pp">' + av(nice, '#3a4f7c', x[0]) + '<span class="mt-pn">' + mtEsc(nice) + '</span><span class="mt-pt">' + (x[2] !== null ? hhmm(x[2]) : '') + '</span>' + badge + '</div>';
+    return '<div class="mt-pp">' + av(nice, '#3a4f7c', x[0]) + '<span class="mt-pn">' + nmTxt(nice, mtEsc) + '</span><span class="mt-pt">' + (x[2] !== null ? hhmm(x[2]) : '') + '</span>' + badge + '</div>';
   };
   let now = (function(){ const o = {}; list.forEach(x => { o[x[0]] = x; }); return Object.keys(o).map(k => o[k]); })(), later = [], head = 'NESTE VOO', isCommon = false;
   if(colr === '#0099ff'){
@@ -15283,7 +15284,7 @@ function sfPopHtml(tm, r){
   const row = (id, name, col, lr) => {
     const isMe = String(id) === me, nice = isMe ? 'Tu' : (name === '???' ? name : niceListName(name));
     const ph = (typeof photoOf === 'function' && name !== '???') ? photoOf(id) : '';
-    return '<div class="mt-pp' + (isMe ? ' me' : '') + '"><span class="mt-av" style="background:' + col + (col === '#dbffaa' ? ';color:#0b1220' : '') + '">' + (ph ? '<img src="' + ph + '" alt="">' : (nice === '???' ? MT_INCOG_SVG : escapeHtml(ini(nice)))) + '</span><span class="mt-pn">' + escapeHtml(nice) + '</span>' + (lr ? '<span class="mt-desk">LR</span>' : '') + '</div>';
+    return '<div class="mt-pp' + (isMe ? ' me' : '') + '"><span class="mt-av" style="background:' + col + (col === '#dbffaa' ? ';color:#0b1220' : '') + '">' + (ph ? '<img src="' + ph + '" alt="">' : (nice === '???' ? MT_INCOG_SVG : escapeHtml(ini(nice)))) + '</span><span class="mt-pn">' + (nice === '???' ? '<span class="mt-desk">INCOGNITO</span>' : escapeHtml(nice)) + '</span>' + (lr ? '<span class="mt-desk">LR</span>' : '') + '</div>';
   };
   const grp = (map, col) => {
     const ids = Object.keys(map).sort((x, y) => String(map[x]).localeCompare(String(map[y])));
