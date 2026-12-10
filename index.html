@@ -6279,7 +6279,7 @@ function applyAdminVisibility(){
       // raining there recently, otherwise sun by day / moon by night.
       const FARO_IPMA_STATION = '1200554';
       const fetchWeather = () => { try{
-        const cached = JSON.parse(localStorage.getItem('trocaMistoWeatherCache') || 'null');
+        const cached = JSON.parse(localStorage.getItem('trocaMistoWeatherCacheV2') || 'null');
         const now = Date.now();
         if(cached && (now - cached.t) < 30*60*1000){ window._bentoWeather = cached.v; paint(); return; }
         fetch('https://api.ipma.pt/open-data/observation/meteorology/stations/observations.json')
@@ -6296,7 +6296,7 @@ function applyAdminVisibility(){
             const h = new Date().getHours(), isNight = h < 7 || h >= 20;
             const rain = typeof obs.precAcumulada === 'number' && obs.precAcumulada > 0.2;
             const v = { temp: Math.round(obs.temperatura), icon: rain ? '🌧️' : (isNight ? '🌙' : '☀️') };
-            try{ localStorage.setItem('trocaMistoWeatherCache', JSON.stringify({ t: now, v })); }catch(e){}
+            try{ localStorage.setItem('trocaMistoWeatherCacheV2', JSON.stringify({ t: now, v })); }catch(e){}
             window._bentoWeather = v; paint(); })
           .catch(() => {});
       }catch(e){} };
