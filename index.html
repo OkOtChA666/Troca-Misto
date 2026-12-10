@@ -14085,6 +14085,11 @@ function mtListen(){
         db.collection('data').doc('flightlist').onSnapshot(snap => { DFL = snap.exists ? snap.data() : null; if(mtOpenOverlay()) renderMyTasks(); }, () => {});
         const _u1 = db.collection('data').doc('disptasks').onSnapshot(snap => { dd = snap.exists ? snap.data() : false; merge(); }, () => { MT_ERR = true; if(mtOpenOverlay()) renderMyTasks(); });
         MT_UNSUB = () => { try{ _u1(); }catch(e){} try{ _u2(); }catch(e){} };
+        // a dispatcher working check-in (TTAE) today still needs the supervisor claims (for the SUPERVISOR row)
+        // and the INCOG/OUT list (to mask hidden dispatchers in PARTIDA/ACOLHIMENTO) the same as every other group gets below
+        if(!SUPC_UNSUB) SUPC_UNSUB = db.collection('data').doc('sup_claims').onSnapshot(
+          snap => { SUPC = snap.exists ? snap.data() : null; if(mtOpenOverlay()) renderMyTasks(); }, () => {});
+        try{ mtLoadDispHide(); }catch(e){}
         MT_LISTENING = false; return;
       }
       MT_UNSUB = db.collection('data').doc('tasks').onSnapshot(
@@ -14907,7 +14912,8 @@ function mtTeamAll(){
         const f = mtFlightInfo(mtKeyRaw(t));
         let s = mtToMin(t[1]), e = mtToMin(t[2]);
         if(s !== null && e !== null && e <= s) e += 1440;
-        MT_TEAM_ALL.push({ id, name: NAME_FIXES[id] || rec.n || id, colr, label: t[0] || '', sig: mtSig(t), fkey: mtKeyRaw(t), desks: (colr === '#0099ff' && f && f.c) ? mtTidyDesks(f.c) : '', s, e });
+        const hid = !!(typeof DISP_HIDE !== 'undefined' && DISP_HIDE && DISP_HIDE[id]);   // a dispatcher (INCOG/OUT) working check-in today: show as ??? here too
+        MT_TEAM_ALL.push({ id, name: hid ? '???' : (NAME_FIXES[id] || rec.n || id), colr, label: t[0] || '', sig: mtSig(t), fkey: mtKeyRaw(t), desks: (colr === '#0099ff' && f && f.c) ? mtTidyDesks(f.c) : '', s, e });
       });
     });
     mtInferMissing(MT_TEAM_ALL);
@@ -15029,9 +15035,13 @@ function mtTtaeFor(t, colr){
       let rec = null; try{ rec = JSON.parse(TT_DOC.a[id]); }catch(e){}
       if(!rec || !rec.t) return;
       rec.t.forEach(x => {
-        if(!x[5] || mtKeyId(mtKeyRaw(x, TT_DOC.flights)) !== want) return;
+        // was "!x[5] || ..." — but a hand-corrected turnaround (e.g. Planete left the flight key blank)
+        // still resolves its key from the task label via mtKeyRaw, the same way the check-in agent's own
+        // card already does with mtKey(); requiring x[5] here skipped those people for no reason
+        if(mtKeyId(mtKeyRaw(x, TT_DOC.flights)) !== want) return;
         const c = mtColor(x[3]);
-        const row = [id, (typeof NAME_FIXES !== 'undefined' && NAME_FIXES[id]) || rec.n || id, mtToMin(x[1]), mtToMin(x[2]), x[0] || ''];
+        const hid = !!(typeof DISP_HIDE !== 'undefined' && DISP_HIDE && DISP_HIDE[id]);   // a dispatcher (INCOG/OUT) working check-in today: show as ???
+        const row = [id, hid ? '???' : ((typeof NAME_FIXES !== 'undefined' && NAME_FIXES[id]) || rec.n || id), mtToMin(x[1]), mtToMin(x[2]), x[0] || ''];
         if(c === '#0066cc') dep[id] = row; else if(c === '#dbffaa') arr[id] = row;
       });
     });
