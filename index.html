@@ -8708,7 +8708,7 @@ function renderTradeResults(){
     row.classList.add('has-av');
     row.innerHTML = avatarHtml(r.worker.id, r.worker.name, 40) + '<div class="row-main"><div class="row-name">'+escapeHtml(niceListName(r.worker.name))+issueBadge+starHtml+(flagged?' <span class="flag-indicator">⚠ FLAGGED</span>':'')+'</div>'+
       '<div class="row-sub">'+(hideNextT ? tTimes : '<div style="display:flex; flex-direction:column; gap:1px;">'+fmtDateRowHtml(idx, tTimes)+nextDayTextT+'</div>')+'</div>'+
-      '<div class="row-status">'+reportBtnHtml+hoursBadge(r.worker.id)+sysBadge(r.worker.id)+'</div>';
+      '<div class="row-status" style="margin-top:7px; margin-bottom:9px;">'+reportBtnHtml+hoursBadge(r.worker.id)+sysBadge(r.worker.id)+'</div>';
     if(matchingRequest){
       row.querySelector('#'+starBtnId).addEventListener('click', (e) => {
         e.stopPropagation();
