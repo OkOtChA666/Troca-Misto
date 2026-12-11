@@ -4753,7 +4753,7 @@ function evaluateChange(worker, overrides, minRest, maxConsec){
         if(ea.end && eb.start){
           const gap = restGapHours(ea.end, eb.start);
           if(gap < minRest){
-            issues.push({type:'rest', a, b, gap, min:minRest});
+            issues.push({type:'rest', a, b, gap, min:minRest, endA: ea.end, startB: eb.start});
           }
         }
       }
@@ -4800,8 +4800,11 @@ function ruleLinesHtml(consecIssue, restIssue){
   const a = consecIssue
     ? '<span class="rl bad">'+XX+'Dias seguidos · <span class="rl-val">'+consecIssue.len+' (máx. '+consecIssue.max+')</span></span>'
     : '<span class="rl">'+CK+'Dias seguidos</span>';
+  const restDetail = (restIssue && restIssue.endA && restIssue.startB)
+    ? '<span style="font-size:11px; color:#6f7fa6; margin-left:20px;">'+fmtDateOn(restIssue.a)+' ('+fmtHHMM(restIssue.endA)+') &rarr; '+fmtDateOn(restIssue.b)+' ('+fmtHHMM(restIssue.startB)+')</span>'
+    : '';
   const b = restIssue
-    ? '<span class="rl bad">'+XX+'Horas de descanso · <span class="rl-val">'+fmtHours(restIssue.gap)+' (mín. '+restIssue.min+'h+)</span></span>'
+    ? '<span class="rl bad" style="flex-direction:column; align-items:flex-start; gap:2px;"><span style="display:flex; align-items:center; gap:6px;">'+XX+'Horas de descanso · <span class="rl-val">'+fmtHours(restIssue.gap)+' (mín. '+restIssue.min+'h+)</span></span>'+restDetail+'</span>'
     : '<span class="rl">'+CK+'Horas de descanso</span>';
   return '<div class="rl-wrap'+((consecIssue||restIssue)?' rl-col':'')+'">'+a+b+'</div>';
 }
@@ -8686,11 +8689,11 @@ function renderTradeResults(){
     const hideNextT = !!(r.go && !flagged);
     const tTimes = fmtHHMM(r.entry.start)+' - '+fmtHHMM(r.entry.end);
     const nextDayTextT = nextEntry ? (nextEntry.status === 'work'
-        ? fmtHHMM(nextEntry.start) + ' - ' + fmtHHMM(nextEntry.end) + ' &nbsp;' + fmtDateOn(nextIdx)
-        : (nextEntry.codes[0] || 'off') + ' ' + fmtDateOn(nextIdx)) : '';
+        ? fmtDateOn(nextIdx) + ': ' + fmtHHMM(nextEntry.start) + ' - ' + fmtHHMM(nextEntry.end)
+        : fmtDateOn(nextIdx) + ': ' + (nextEntry.codes[0] || 'off')) : '';
     row.classList.add('has-av');
     row.innerHTML = avatarHtml(r.worker.id, r.worker.name, 40) + '<div class="row-main"><div class="row-name">'+escapeHtml(niceListName(r.worker.name))+issueBadge+starHtml+(flagged?' <span class="flag-indicator">⚠ FLAGGED</span>':'')+'</div>'+
-      '<div class="row-sub">'+(hideNextT ? tTimes : tTimes+' '+fmtDateOn(idx)+(nextDayTextT?'<br>'+nextDayTextT:''))+'</div></div>'+
+      '<div class="row-sub">'+(hideNextT ? tTimes : fmtDateOn(idx)+': '+tTimes+(nextDayTextT?'<br>'+nextDayTextT:''))+'</div></div>'+
       '<div class="row-status">'+reportBtnHtml+hoursBadge(r.worker.id)+sysBadge(r.worker.id)+'</div>';
     if(matchingRequest){
       row.querySelector('#'+starBtnId).addEventListener('click', (e) => {
