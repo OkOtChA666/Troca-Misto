@@ -4817,7 +4817,7 @@ function ruleLinesHtml(consecIssue, restIssue){
     ? '<span style="font-size:11px; color:#6f7fa6; margin-left:20px;">'+fmtDateOn(restIssue.a)+' ('+fmtHHMM(restIssue.endA)+') &rarr; '+fmtDateOn(restIssue.b)+' ('+fmtHHMM(restIssue.startB)+')</span>'
     : '';
   const b = restIssue
-    ? '<span class="rl bad" style="flex-direction:column; align-items:flex-start; gap:2px;"><span style="display:flex; align-items:center; gap:6px;">'+XX+'Horas de descanso · <span class="rl-val">'+fmtHours(restIssue.gap)+'</span></span>'+restDetail+'</span>'
+    ? '<span class="rl bad" style="flex-direction:column; align-items:flex-start; gap:2px;"><span style="display:flex; align-items:center; gap:6px;">'+XX+'Horas de descanso: <span class="rl-val">'+fmtHours(restIssue.gap).replace(/h00$/,'h')+'</span></span>'+restDetail+'</span>'
     : '<span class="rl">'+CK+'Horas de descanso</span>';
   return '<div class="rl-wrap'+((consecIssue||restIssue)?' rl-col':'')+'">'+a+b+'</div>';
 }
@@ -8731,8 +8731,8 @@ function renderTradeResults(){
         ? '<span class="issue">Sem violações de regras — mas foi reportado manualmente:</span>'
         : (nextEntry ? '<div class="nd-block"><div class="nd-label">Dia seguinte</div>'+((nextEntry.status === 'work') ? fmtHHMM(nextEntry.start) + ' - ' + fmtHHMM(nextEntry.end) : escapeHtml((nextEntry.codes && nextEntry.codes[0]) || 'off'))+'</div>' : ''));
     } else {
-      if(r.issuesMe.length) bits.push('<div>O teu lado:</div>'+buildRuleCheckHtml(r.issuesMe));
-      if(r.issuesThem.length) bits.push('<div style="margin-top:8px;">O lado deles:</div>'+buildRuleCheckHtml(r.issuesThem));
+      if(r.issuesMe.length) bits.push('<div style="color:#fff; font-weight:700;">O teu lado:</div><div style="margin-top:-8px;">'+buildRuleCheckHtml(r.issuesMe)+'</div>');
+      if(r.issuesThem.length) bits.push('<div style="color:#fff; font-weight:700; margin-top:10px;">O lado deles:</div><div style="margin-top:-8px;">'+buildRuleCheckHtml(r.issuesThem)+'</div>');
     }
     detail.innerHTML = bits.join('');
     if(flagged) detail.appendChild(buildFlagWarning(r.worker.id, idx));
