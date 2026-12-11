@@ -4322,6 +4322,19 @@ function fmtDateOn(i){
   const wd = WEEKDAYS[i], weekend = (wd === 'Sat' || wd === 'Sun');
   return (WD_PT[wd] || wd) + ' ' + String(DATA.days[i]).padStart(2,'0') + ' ' + (MON_PT[MONTH_ABBR] || MONTH_ABBR);
 }
+// Same date as fmtDateOn, but as a 4-column grid (weekday / day / month / time) so a stack of
+// these lines lines up neatly even when the time text on each line differs in length.
+function fmtDateRowHtml(i, timeHtml){
+  const wdLabel = WD_PT[WEEKDAYS[i]] || WEEKDAYS[i];
+  const dayLabel = String(DATA.days[i]).padStart(2,'0');
+  const monLabel = MON_PT[MONTH_ABBR] || MONTH_ABBR;
+  return '<div style="display:grid; grid-template-columns:28px 20px 30px auto; column-gap:2px;">'+
+    '<span>'+wdLabel+'</span>'+
+    '<span style="font-variant-numeric:tabular-nums;">'+dayLabel+'</span>'+
+    '<span>'+monLabel+':</span>'+
+    '<span style="font-variant-numeric:tabular-nums; padding-left:6px;">'+timeHtml+'</span>'+
+  '</div>';
+}
 function fmtDateLabel(i){
   return (WD_PT[WEEKDAYS[i]] || WEEKDAYS[i]) + ' ' + String(DATA.days[i]).padStart(2,'0') + ' ' + (MON_PT[MONTH_ABBR] || MONTH_ABBR);
 }
@@ -8688,12 +8701,13 @@ function renderTradeResults(){
     }
     const hideNextT = !!(r.go && !flagged);
     const tTimes = fmtHHMM(r.entry.start)+' - '+fmtHHMM(r.entry.end);
-    const nextDayTextT = nextEntry ? (nextEntry.status === 'work'
-        ? fmtDateOn(nextIdx) + ': ' + fmtHHMM(nextEntry.start) + ' - ' + fmtHHMM(nextEntry.end)
-        : fmtDateOn(nextIdx) + ': ' + (nextEntry.codes[0] || 'off')) : '';
+    const nextDayTimeHtml = nextEntry ? (nextEntry.status === 'work'
+        ? fmtHHMM(nextEntry.start) + ' - ' + fmtHHMM(nextEntry.end)
+        : (nextEntry.codes[0] || 'off')) : '';
+    const nextDayTextT = nextEntry ? fmtDateRowHtml(nextIdx, nextDayTimeHtml) : '';
     row.classList.add('has-av');
     row.innerHTML = avatarHtml(r.worker.id, r.worker.name, 40) + '<div class="row-main"><div class="row-name">'+escapeHtml(niceListName(r.worker.name))+issueBadge+starHtml+(flagged?' <span class="flag-indicator">⚠ FLAGGED</span>':'')+'</div>'+
-      '<div class="row-sub">'+(hideNextT ? tTimes : fmtDateOn(idx)+': '+tTimes+(nextDayTextT?'<br>'+nextDayTextT:''))+'</div></div>'+
+      '<div class="row-sub">'+(hideNextT ? tTimes : '<div style="display:flex; flex-direction:column; gap:1px;">'+fmtDateRowHtml(idx, tTimes)+nextDayTextT+'</div>')+'</div>'+
       '<div class="row-status">'+reportBtnHtml+hoursBadge(r.worker.id)+sysBadge(r.worker.id)+'</div>';
     if(matchingRequest){
       row.querySelector('#'+starBtnId).addEventListener('click', (e) => {
