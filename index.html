@@ -8725,7 +8725,6 @@ function renderTradeResults(){
     detail.className = 'row-detail';
     const bits = [];
     bits.push('<div style="height:6px;"></div>');
-    bits.push('<div>Ficas com '+fmtHHMM(r.entry.start)+' - '+fmtHHMM(r.entry.end)+' · fica com '+fmtHHMM(myEntry.start)+' - '+fmtHHMM(myEntry.end)+'</div>');
     if(r.go){
       bits.push(flagged
         ? '<span class="issue">Sem violações de regras — mas foi reportado manualmente:</span>'
