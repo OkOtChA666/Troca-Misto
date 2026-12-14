@@ -15061,6 +15061,13 @@ function mtTtaeFor(t, colr){
     // needed correcting is corrected the same way here as it already is on the check-in agent's own card
     const tk = mtKeyRaw(t, TT_DOC.flights); if(!tk) return none;
     const me = String(mtStaffId());
+    // a dispatcher's own task is written by Planete as the COMBINED turnaround ("5357/5358"), while the check-in
+    // roster logs each leg separately ("5358") — both are valid, real entries in the day's own flight list, just
+    // two different names for the same rotation. Comparing the aircraft registration (shared by both forms)
+    // confirms it's really the same physical flight, without risking a false match to an unrelated flight that
+    // happens to reuse the same number later in the day (which is why we don't just compare by number alone)
+    let FL_OBJ = null; try{ FL_OBJ = JSON.parse(TT_DOC.flights || '{}'); }catch(e){ FL_OBJ = {}; }
+    const tkReg = (FL_OBJ[tk] && FL_OBJ[tk].r) || '';
     const dep = {}, arr = {};
     Object.keys(TT_DOC.a).forEach(id => {
       if(id === me) return;   // don't list the dispatcher viewer as their own PARTIDA/ACOLHIMENTO colleague
@@ -15071,7 +15078,8 @@ function mtTtaeFor(t, colr){
         // same exact-match-first rule mtTeamFor() uses for the check-in agent's own view: only fall back to
         // matching by flight NUMBER alone (mtKeyId) when one side is a "NAME:" guess, not for every task —
         // matching by number alone pulled in people on an unrelated task that merely shares a flight number
-        const sameFlight = !!xk && (xk === tk || ((tk.indexOf('NAME:') === 0 || xk.indexOf('NAME:') === 0) && mtKeyId(xk) === mtKeyId(tk)));
+        const sameFlight = !!xk && (xk === tk || ((tk.indexOf('NAME:') === 0 || xk.indexOf('NAME:') === 0) && mtKeyId(xk) === mtKeyId(tk)) ||
+          (!!tkReg && tkReg === ((FL_OBJ[xk] && FL_OBJ[xk].r) || '')));
         if(!sameFlight) return;
         const c = mtColor(x[3]);
         const hid = !!(typeof DISP_HIDE !== 'undefined' && DISP_HIDE && DISP_HIDE[id]);   // a dispatcher (INCOG/OUT) working check-in today: show as ???
