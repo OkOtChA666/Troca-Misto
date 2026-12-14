@@ -6826,6 +6826,14 @@ function avatarHtml(id, name, size){
 function repaintAvatars(){
   document.querySelectorAll('.st-av').forEach(el => { el.innerHTML = avatarInner(el.dataset.id, el.dataset.name); });
   const hx = document.getElementById('user-menu-hexin'); if(hx && window._loggedId){ const nm = personalName(window._loggedName); hx.innerHTML = photoOf(window._loggedId) ? avatarInner(window._loggedId, nm) : escapeHtml(nm.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()); }
+  // "who's on this flight" popovers (TROCA DE TURNO / AS MINHAS TAREFAS): if a popover was already open when a
+  // photo finished loading, upgrade its initials to the photo now, instead of waiting for the popover to be rebuilt
+  document.querySelectorAll('.mt-av[data-id]').forEach(el => {
+    if(el.querySelector('img')) return;   // already showing a photo
+    const id = el.dataset.id; if(!id) return;
+    const ph = photoOf(id); if(!ph) return;
+    el.innerHTML = '<img src="' + ph + '" alt="">';
+  });
 }
 function resizePhotoFile(file){
   return new Promise((res, rej) => {
@@ -15111,7 +15119,7 @@ function mtTeamHtml(t, colr, rowKey){
   const isLR = x => /(^|\s)LR$/i.test(String(x[4] || '').replace(/^<\s*/, '').replace(/\s*\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}\s*$/, '').trim());
   const ini = n => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); const a = w.length ? w[0].charAt(0) : '', b = w.length > 1 ? w[w.length - 1].charAt(0) : (w[0] || '').charAt(1); const r = (a + b).toUpperCase(); return /[A-ZÀ-Ý]/.test(r) ? r : '?'; };
   const dk = col => col === '#dbffaa' ? ';color:#0b1220' : '';
-  const av = (name, col, id, ph2) => { const ph = ph2 || (id !== undefined && id !== null && typeof photoOf === 'function' ? photoOf(id) : ''); return '<span class="mt-av" style="background:' + col + dk(col) + '">' + (ph ? '<img src="' + ph + '" alt="">' : (name === '???' ? MT_INCOG_SVG : mtEsc(ini(name)))) + '</span>'; };
+  const av = (name, col, id, ph2) => { const ph = ph2 || (id !== undefined && id !== null && typeof photoOf === 'function' ? photoOf(id) : ''); return '<span class="mt-av" style="background:' + col + dk(col) + '"' + (id !== undefined && id !== null ? ' data-id="' + mtEsc(String(id)) + '"' : '') + '>' + (ph ? '<img src="' + ph + '" alt="">' : (name === '???' ? MT_INCOG_SVG : mtEsc(ini(name)))) + '</span>'; };
   const nmTxt = (nice, esc) => nice === '???' ? '<span class="mt-desk">INCOGNITO</span>' : esc(nice);
   const nm = (x, col) => {
     const d = deskOf(x), isMe = String(x[0]) === me;
