@@ -15038,10 +15038,9 @@ function mtDispFor(t, colr){
     const flSrc = GROUP === 'disp' ? (TT_DOC && TT_DOC.flights) : (MT_DOC && MT_DOC.flights);
     if(!roster || !roster.a || !MT_DOC || (GROUP === '' && roster.date !== MT_DOC.date)) return [];
     const want = mtKeyId(mtKeyRaw(t, flSrc)); if(!want) return [];
-    const me = GROUP === 'disp' ? String(mtStaffId()) : null;
     const out = [];
     Object.keys(roster.a).forEach(id => {
-      if(me !== null && id === me) return;   // don't list the dispatcher viewer as their own "DISPATCHER" colleague
+      // the dispatcher viewer's own entry is kept (not skipped): mtTeamHtml's nm() already shows it as "Tu", same as everywhere else in the app
       const hid = !!(DISP_HIDE && DISP_HIDE[id]);   // INCOG / OUT in the DISPATCHER department: the name shows as ???
       let rec = null; try{ rec = JSON.parse(roster.a[id]); }catch(e){}
       if(!rec || !rec.t) return;
