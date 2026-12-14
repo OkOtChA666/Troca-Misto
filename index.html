@@ -15060,8 +15060,10 @@ function mtTtaeFor(t, colr){
     // borrow the CHECK-IN page's flight list (TT_DOC.flights) for BOTH sides of the comparison, so a task that
     // needed correcting is corrected the same way here as it already is on the check-in agent's own card
     const tk = mtKeyRaw(t, TT_DOC.flights); if(!tk) return none;
+    const me = String(mtStaffId());
     const dep = {}, arr = {};
     Object.keys(TT_DOC.a).forEach(id => {
+      if(id === me) return;   // don't list the dispatcher viewer as their own PARTIDA/ACOLHIMENTO colleague
       let rec = null; try{ rec = JSON.parse(TT_DOC.a[id]); }catch(e){}
       if(!rec || !rec.t) return;
       rec.t.forEach(x => {
