@@ -14917,6 +14917,7 @@ function sfSupFor(t, colr){
   }catch(e){ return ''; }
 }
 let SUP_PHOTOS = null;   // photos of the supervisors (their own department's photo list), loaded once so check-in agents can see who picked the flight
+let TT_PHOTOS = null;   // check-in agents' own photo list (same idea as SUP_PHOTOS above), loaded once so dispatchers can see photos of PARTIDA/ACOLHIMENTO staff on their own popup — dispatchers otherwise only ever load their own department's photos
 function sfSupIdFor(t, colr){
   try{
     if(GROUP === 'sup' || (colr !== '#0066cc' && colr !== '#dbffaa') || !SUPC || !SUPC.c || SUPC.date !== sfToday()) return '';
@@ -15063,6 +15064,9 @@ function mtTtaeFor(t, colr){
   const none = { dep: [], arr: [] };
   try{
     if(GROUP !== 'disp' || (colr !== '#0066cc' && colr !== '#dbffaa') || !TT_DOC || !TT_DOC.a || !MT_DOC || TT_DOC.date !== MT_DOC.date) return none;
+    // dispatchers normally only ever load their OWN department's photos (see gScope); check-in agents' photos
+    // live in a separate, unscoped copy, so they're loaded here the same way SUP_PHOTOS already is above
+    if(TT_PHOTOS === null){ TT_PHOTOS = {}; dbGetShared('photos', null, '').then(d => { if(d && typeof d === 'object'){ TT_PHOTOS = d; if(mtOpenOverlay()) renderMyTasks(); } }).catch(() => {}); }
     // DISP_DOC (this dispatcher's own data) never carries a flight list, so its own key is never auto-corrected;
     // borrow the CHECK-IN page's flight list (TT_DOC.flights) for BOTH sides of the comparison, so a task that
     // needed correcting is corrected the same way here as it already is on the check-in agent's own card
@@ -15090,7 +15094,7 @@ function mtTtaeFor(t, colr){
         if(!sameFlight) return;
         const c = mtColor(x[3]);
         const hid = !!(typeof DISP_HIDE !== 'undefined' && DISP_HIDE && DISP_HIDE[id]);   // a dispatcher (INCOG/OUT) working check-in today: show as ???
-        const row = [id, hid ? '???' : ((typeof NAME_FIXES !== 'undefined' && NAME_FIXES[id]) || rec.n || id), mtToMin(x[1]), mtToMin(x[2]), x[0] || ''];
+        const row = [id, hid ? '???' : ((typeof NAME_FIXES !== 'undefined' && NAME_FIXES[id]) || rec.n || id), mtToMin(x[1]), mtToMin(x[2]), x[0] || '', hid ? '' : ((TT_PHOTOS && TT_PHOTOS[id]) || '')];
         if(c === '#0066cc') dep[id] = row; else if(c === '#dbffaa') arr[id] = row;
       });
     });
@@ -15126,7 +15130,7 @@ function mtTeamHtml(t, colr, rowKey){
     // check-in popovers always reserve the badge column (an invisible one when the desks are hidden), so the popover keeps the same width either way
     const badge = isLR(x) ? '<span class="mt-desk">LR</span>' : colr !== '#0099ff' ? '' : (d !== null ? '<span class="mt-desk' + (isMe ? ' me' : '') + '">' + d + '</span>' : '<span class="mt-desk" style="visibility:hidden;">00</span>');
     const nice = isMe ? 'Tu' : niceListName(x[1]);
-    return '<div class="mt-pp' + (isMe ? ' me' : '') + (isLR(x) ? ' lr' : '') + (mtNotClockedIn(x[0]) ? ' nopunch' : '') + '">' + av(nice, col || '#3a4f7c', x[0]) + '<span class="mt-pn">' + nmTxt(nice, mtEsc) + '</span>' + badge + '</div>';
+    return '<div class="mt-pp' + (isMe ? ' me' : '') + (isLR(x) ? ' lr' : '') + (mtNotClockedIn(x[0]) ? ' nopunch' : '') + '">' + av(nice, col || '#3a4f7c', x[0], x[5] || '') + '<span class="mt-pn">' + nmTxt(nice, mtEsc) + '</span>' + badge + '</div>';
   };
   const names = (l, col) => srt(l.filter(x => !isLR(x))).map(x => nm(x, col)).join('') + srt(l.filter(isLR)).map(x => nm(x, col)).join('');
   const sec = (items) => items.map((it, i) => it.t ? '<div class="mt-h' + (i === 0 ? ' f' : '') + '" style="background:' + it.c + dk(it.c) + '">' + it.t + '</div>' + it.b : '<div class="mt-g0">' + it.b + '</div>').join('');
