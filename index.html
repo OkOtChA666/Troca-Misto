@@ -14048,7 +14048,8 @@ async function mtLoadDispHide(){
   DISP_HIDE_AT = Date.now();
   try{
     const a = await dbGetShared('blocked', {}, 'disp'), o = await dbGetShared('dismissed', {}, 'disp');
-    DISP_HIDE = Object.assign({}, a || {}, o || {}); MT_TEAM_FOR = null;
+    //DISP_HIDE = Object.assign({}, a || {}, o || {}); MT_TEAM_FOR = null;
+    DISP_HIDE = Object.assign({}, a || {}, o || {}); delete DISP_HIDE['9501062']; MT_TEAM_FOR = null;
     if(mtOpenOverlay()) renderMyTasks();
   }catch(e){}
 }   // TTAE: the dispatchers' copy of the day (see mtDispFor)
